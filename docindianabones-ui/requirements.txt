@@ -1,0 +1,63 @@
+# DocIndianaBones Dependencies
+# ============================
+#
+# Core dependencies for the document excavation pipeline.
+# Install with: pip install -r requirements.txt
+#
+# Copyright © 2025 HaiberDyn. All rights reserved.
+
+# HTTP client for Ollama API
+requests>=2.28.0
+
+# Numerical operations for embeddings
+numpy>=1.24.0
+
+# Type hints support (Python 3.10+ has native support, but for compatibility)
+typing-extensions>=4.0.0
+
+# ============================================================================
+# Web UI Dependencies
+# ============================================================================
+
+# Flask web framework
+Flask>=3.0.0
+
+# YAML configuration file handling
+PyYAML>=6.0.0
+
+# File system monitoring for live updates
+# File system monitoring for live updates
+watchdog>=3.0.0
+
+# Git-style pattern matching for exclusions
+pathspec>=0.12.0
+
+# ============================================================================
+# Optional Dependencies (uncomment as needed)
+# ============================================================================
+
+# For development
+# pytest>=7.0.0
+# pytest-cov>=4.0.0
+# black>=23.0.0
+# mypy>=1.0.0
+# isort>=5.12.0
+
+# For faster JSON parsing (optional performance boost)
+# orjson>=3.9.0
+
+# For better progress bars (optional UX improvement)
+# tqdm>=4.65.0
+
+# For colored terminal output (optional)
+# rich>=13.0.0
+
+# ============================================================================
+# Production Server Dependencies
+# ============================================================================
+
+# Production WSGI server
+gunicorn>=21.2.0
+
+# Async worker support for SSE
+gevent>=23.9.0

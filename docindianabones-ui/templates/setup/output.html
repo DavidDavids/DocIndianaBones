@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Setup - Output Directory{% endblock %}
+{% block subtitle %}Setup Wizard - Step 7 of 8{% endblock %}
+
+{% block content %}
+<div class="wizard-steps">
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Source
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Extensions
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Exclusions
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Keywords
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Thresholds
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Ollama
+    </div>
+    <div class="wizard-step active">
+        <span class="wizard-step-number">7</span>
+        Output
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">8</span>
+        Review
+    </div>
+</div>
+
+<div class="card">
+    <h2>📁 Output Settings</h2>
+    <p class="text-muted mb-3">
+        The working directory is already configured via Docker volume mount.
+        This shows where your files will be stored.
+    </p>
+    
+    <form method="POST" action="{{ url_for('setup_output_save') }}">
+        <div class="form-group">
+            <label>Working Directory</label>
+            <div class="alert alert-success">
+                <strong>{{ work_path }}</strong>
+            </div>
+            <p class="hint">
+                This is set in compose.yml via the volume mount. 
+                All config, queues, checkpoints, and output are stored here.
+            </p>
+        </div>
+        
+        <div class="form-group">
+            <label>Directory Structure</label>
+            <pre><code>{{ work_path }}/
+├── config.yaml          ← Your configuration
+├── checkpoint.json      ← Pipeline progress (auto-saved)
+├── queues/
+│   ├── classification_queue.jsonl
+│   ├── dedup_queue.jsonl
+│   └── contradiction_queue.jsonl
+├── stages/
+│   ├── 1_compass/       ← File discovery results
+│   ├── 2_excavator/     ← Extracted blocks
+│   ├── 3_archeologist/  ← Classifications
+│   ├── 4_curator/       ← Curated archive
+│   └── 5_archive/       ← Final output
+└── logs/
+    └── pipeline.log     ← Execution logs</code></pre>
+        </div>
+        
+        {% set performance = config.performance|default({}) %}
+        
+        <h3 class="mb-2 mt-3">Performance Settings</h3>
+        
+        <div class="form-group">
+            <label for="scan_bytes">Scan Bytes per File</label>
+            <input type="number" 
+                   id="scan_bytes" 
+                   name="scan_bytes" 
+                   value="{{ performance.get('scan_bytes', 51200) }}"
+                   min="10240" 
+                   max="1099511627776"
+                   style="max-width: 200px;">
+            <p class="hint">
+                How many bytes to read for keyword scanning. Default: 51200 (50KB)
+            </p>
+        </div>
+        
+        <div class="form-group">
+            <label for="block_size">Block Size</label>
+            <input type="number" 
+                   id="block_size" 
+                   name="block_size" 
+                   value="{{ performance.get('block_size', 20480) }}"
+                   min="4096" 
+                   max="102400"
+                   style="max-width: 200px;">
+            <p class="hint">
+                Target block size for document chunking. Default: 20480 (20KB)
+            </p>
+        </div>
+        
+        <div class="form-group">
+            <label for="throttle_delay">Throttle Delay (seconds)</label>
+            <input type="number" 
+                   id="throttle_delay" 
+                   name="throttle_delay" 
+                   value="{{ performance.get('throttle_delay', 0.1) }}"
+                   min="0" 
+                   max="2"
+                   step="0.1"
+                   style="max-width: 150px;">
+            <p class="hint">
+                Delay between operations for WSL/IO stability. Default: 0.1
+            </p>
+        </div>
+        
+        <div class="wizard-nav">
+            <a href="{{ url_for('setup_ollama') }}" class="btn btn-secondary">
+                ← Back
+            </a>
+            <button type="submit" class="btn">
+                Next: Review →
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

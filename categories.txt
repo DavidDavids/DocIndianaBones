@@ -1,0 +1,11 @@
+# DocIndianaBones Category Reference
+# Categories for Archeologist Classification (content type)
+
+# Core Categories
+architecture
+operations
+philosophy
+economics
+security
+temporal
+governance

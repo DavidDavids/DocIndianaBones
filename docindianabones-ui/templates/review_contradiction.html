@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Contradiction - DocIndianaBones</title>
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-code: #0f0f1a;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --text: #eee;
+            --text-muted: #888;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #ef4444;
+            --info: #60a5fa;
+            --border: #333;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        
+        .nav-links a {
+            color: var(--accent);
+            text-decoration: none;
+            margin-right: 1rem;
+        }
+        
+        .warning-banner {
+            background: linear-gradient(135deg, var(--danger), var(--warning));
+            color: var(--bg-dark);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .warning-banner .icon {
+            font-size: 2rem;
+        }
+        
+        .warning-banner h2 {
+            font-size: 1.1rem;
+        }
+        
+        .warning-banner p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .conflict-details {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .conflict-details h3 {
+            color: var(--warning);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+        
+        .conflict-details dl {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 0.5rem 1rem;
+        }
+        
+        .conflict-details dt {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        
+        .conflict-details dd {
+            font-weight: 500;
+        }
+        
+        .content-panel {
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        
+        .content-header {
+            background: var(--bg-code);
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .content-header h2 {
+            font-size: 1rem;
+            color: var(--danger);
+        }
+        
+        .content-body {
+            padding: 1.5rem;
+            max-height: 50vh;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.8;
+        }
+        
+        .content-body::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .content-body::-webkit-scrollbar-track {
+            background: var(--bg-code);
+        }
+        
+        .content-body::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+        
+        .resolution-note {
+            background: var(--bg-card);
+            border-left: 4px solid var(--info);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .resolution-note h3 {
+            color: var(--info);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            position: sticky;
+            bottom: 1rem;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-dark);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-keep {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        
+        .btn-keep:hover {
+            background: var(--success);
+            color: var(--bg-dark);
+        }
+        
+        .btn-discard {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        
+        .btn-discard:hover {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-skip {
+            border-color: var(--text-muted);
+            color: var(--text-muted);
+        }
+        
+        .keyboard-hint {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+        
+        kbd {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.15rem 0.4rem;
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body data-index="{{ index }}" data-total="{{ total }}" data-queue="{{ queue_type }}">
+    <div class="container">
+        <header>
+            <div class="nav-links">
+                <a href="/">← Dashboard</a>
+                <a href="/queue/{{ queue_type }}">Queue List</a>
+            </div>
+            <div style="color: var(--text-muted);">
+                {{ index + 1 }} of {{ total }}
+            </div>
+        </header>
+        
+        <div class="warning-banner">
+            <div class="icon">⚠️</div>
+            <div>
+                <h2>Contradiction Detected</h2>
+                <p>This content conflicts with existing information. Review carefully.</p>
+            </div>
+        </div>
+        
+        {% if item.get('conflict_type') or item.get('conflict_with') or item.get('reason') %}
+        <div class="conflict-details">
+            <h3>Conflict Details</h3>
+            <dl>
+                {% if item.get('conflict_type') %}
+                <dt>Type:</dt>
+                <dd>{{ item.get('conflict_type') }}</dd>
+                {% endif %}
+                
+                {% if item.get('conflict_with') %}
+                <dt>Conflicts With:</dt>
+                <dd>{{ item.get('conflict_with') }}</dd>
+                {% endif %}
+                
+                {% if item.get('reason') %}
+                <dt>Reason:</dt>
+                <dd>{{ item.get('reason') }}</dd>
+                {% endif %}
+                
+                {% if item.get('source_file') %}
+                <dt>Source:</dt>
+                <dd>{{ item.get('source_file') }}</dd>
+                {% endif %}
+            </dl>
+        </div>
+        {% endif %}
+        
+        <div class="content-panel">
+            <div class="content-header">
+                <h2>⚠️ Conflicting Content</h2>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">
+                    {{ item.get('content', '')|length }} characters
+                </span>
+            </div>
+            <div class="content-body">{{ item.get('content', 'No content available') }}</div>
+        </div>
+        
+        {% if item.get('resolution_suggestion') %}
+        <div class="resolution-note">
+            <h3>💡 Suggested Resolution</h3>
+            <p>{{ item.get('resolution_suggestion') }}</p>
+        </div>
+        {% endif %}
+        
+        <div class="actions">
+            <form action="/action/{{ queue_type }}/{{ index }}" method="POST" style="display: contents;">
+                <input type="hidden" name="action" value="keep">
+                <button type="submit" class="btn btn-keep">
+                    ✓ Keep (Accept This Version)
+                </button>
+            </form>
+            
+            <form action="/action/{{ queue_type }}/{{ index }}" method="POST" style="display: contents;">
+                <input type="hidden" name="action" value="discard">
+                <button type="submit" class="btn btn-discard">
+                    ✗ Discard (Reject This Version)
+                </button>
+            </form>
+            
+            <form action="/action/{{ queue_type }}/{{ index }}" method="POST" style="display: contents;">
+                <input type="hidden" name="action" value="skip">
+                <button type="submit" class="btn btn-skip">
+                    → Skip
+                </button>
+            </form>
+        </div>
+        
+        <div class="keyboard-hint">
+            <kbd>K</kbd> Keep &nbsp;&nbsp;
+            <kbd>D</kbd> Discard &nbsp;&nbsp;
+            <kbd>S</kbd> Skip &nbsp;&nbsp;
+            <kbd>←</kbd> Previous &nbsp;&nbsp;
+            <kbd>→</kbd> Next
+        </div>
+    </div>
+    
+    <script>
+        (function() {
+            var body = document.body;
+            var index = parseInt(body.dataset.index, 10);
+            var total = parseInt(body.dataset.total, 10);
+            var queue = body.dataset.queue;
+            var hasPrev = index > 0;
+            var hasNext = index + 1 < total;
+            var prevUrl = '/review/' + queue + '/' + (index - 1);
+            var nextUrl = '/review/' + queue + '/' + (index + 1);
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+                
+                var forms = document.querySelectorAll('form');
+                
+                switch(e.key.toLowerCase()) {
+                    case 'k':
+                        forms[0].submit();
+                        break;
+                    case 'd':
+                        forms[1].submit();
+                        break;
+                    case 's':
+                        forms[2].submit();
+                        break;
+                    case 'arrowleft':
+                        if (hasPrev) window.location.href = prevUrl;
+                        break;
+                    case 'arrowright':
+                        if (hasNext) window.location.href = nextUrl;
+                        break;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

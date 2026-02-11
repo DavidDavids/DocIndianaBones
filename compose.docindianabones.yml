@@ -1,0 +1,105 @@
+# DocIndianaBones Public Compose Configuration
+# ============================================
+#
+# Standalone configuration for running DocIndianaBones.
+#
+# Usage:
+#   1. Set your working directory:
+#      export DIB_WORK_PATH=$HOME/.dib_work
+#      # Windows (PowerShell): $env:DIB_WORK_PATH="$HOME\.dib_work"
+#
+#   2. Start the UI:
+#      docker compose -f compose.docindianabones.yml --profile ui up --build
+#
+#   3. Access the UI at http://localhost:5000
+#
+# Configuration:
+#   - OLLAMA_HOST: Defaults to http://host.docker.internal:11434 (Host machine)
+#   - Volumes: Mounts your C: drive to /mnt/c for scanning. Adjust if needed.
+#
+# Copyright © 2025 HaiberDyn (Open Source)
+
+services:
+  docindianabones:
+    image: docindianabones:latest
+    container_name: docindianabones
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # Environment - defaults to host machine Ollama
+    environment:
+      # LLM service
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - OLLAMA_LLM_MODEL=qwen3:4b
+
+      # Embeddings service
+      - OLLAMA_EMBED_HOST=http://host.docker.internal:11434
+      - OLLAMA_EMBED_MODEL=nomic-embed-text
+
+      # Throttling
+      - THROTTLE_IO_DELAY=0.1
+      - THROTTLE_API_DELAY=0.5
+      - DEDUP_SIMILARITY_THRESHOLD=0.72
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=INFO
+
+    # Mount input documents and output directory
+    volumes:
+      # Input: Default mount point (Override in compose.override.yml or keep empty)
+      - type: bind
+        source: ./
+        target: /input
+        read_only: true
+
+      # Working directory: Hardcoded for stability
+      - type: bind
+        source: /home/ddavids/.dib_work
+        target: /work
+
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 1G
+
+  # DocIndianaBones-UI - Web interface
+  docindianabones-ui:
+    build:
+      context: ./docindianabones-ui
+      dockerfile: Dockerfile
+    container_name: docindianabones-ui
+    ports:
+      - "5000:5000"
+    environment:
+      - WORK_PATH=/work
+    volumes:
+      # Working directory: Hardcoded for stability
+      - type: bind
+        source: /home/ddavids/.dib_work
+        target: /work
+      # Mount src module
+      - type: bind
+        source: ./src
+        target: /app/src
+        read_only: true
+      # HOT RELOAD FIX: Mount UI app code
+      - type: bind
+        source: ./docindianabones-ui/app.py
+        target: /app/app.py
+      - type: bind
+        source: ./docindianabones-ui/templates
+        target: /app/templates
+      - type: bind
+        source: ./docindianabones-ui/static
+        target: /app/static
+      # Mount host filesystem for scanning (Optional: remove if scanning only container paths)
+      - type: bind
+        source: /mnt/c
+        target: /mnt/c
+        read_only: true
+
+    profiles:
+      - ui
+    restart: unless-stopped

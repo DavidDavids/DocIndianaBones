@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Setup - Review Configuration{% endblock %}
+{% block subtitle %}Setup Wizard - Step 8 of 8{% endblock %}
+
+{% block content %}
+<div class="wizard-steps">
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Source
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Extensions
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Exclusions
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Keywords
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Thresholds
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Ollama
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Output
+    </div>
+    <div class="wizard-step active">
+        <span class="wizard-step-number">8</span>
+        Review
+    </div>
+</div>
+
+<div class="card">
+    <h2>✅ Configuration Summary</h2>
+    <p class="text-muted mb-3">
+        Review your settings before starting the pipeline.
+    </p>
+    
+    <table>
+        <tr>
+            <th style="width: 200px;">Source Directory</th>
+            <td><code>{{ config.source.root_directory if config.source else 'Not set' }}</code></td>
+        </tr>
+        <tr>
+            <th>File Extensions</th>
+            <td>
+                {% for ext in config.source.extensions|default([]) %}
+                <span class="tag">{{ ext }}</span>
+                {% endfor %}
+            </td>
+        </tr>
+        <tr>
+            <th>Excluded Directories</th>
+            <td>
+                {{ config.source.exclude_directories|default([])|length }} directories
+            </td>
+        </tr>
+        <tr>
+            <th>Keywords</th>
+            <td>
+                {{ config.keywords|default([])|length }} keywords configured
+            </td>
+        </tr>
+        <tr>
+            <th>Auto-Approve Threshold</th>
+            <td>{{ config.thresholds.auto_approve if config.thresholds else 0.50 }}</td>
+        </tr>
+        <tr>
+            <th>Dedup Review Range</th>
+            <td>
+                {{ config.thresholds.dedup_review if config.thresholds else 0.72 }} - 
+                {{ config.thresholds.dedup_auto_merge if config.thresholds else 0.82 }}
+            </td>
+        </tr>
+        <tr>
+            <th>LLM Host</th>
+            <td><code>{{ config.ollama.llm_host if config.ollama else 'Not set' }}</code></td>
+        </tr>
+        <tr>
+            <th>LLM Model</th>
+            <td><code>{{ config.ollama.llm_model if config.ollama else 'qwen2.5:7b' }}</code></td>
+        </tr>
+        <tr>
+            <th>Embedding Host</th>
+            <td><code>{{ config.ollama.embed_host if config.ollama else 'Not set' }}</code></td>
+        </tr>
+        <tr>
+            <th>Embedding Model</th>
+            <td><code>{{ config.ollama.embed_model if config.ollama else 'nomic-embed-text' }}</code></td>
+        </tr>
+        <tr>
+            <th>Working Directory</th>
+            <td><code>{{ work_path }}</code></td>
+        </tr>
+    </table>
+    
+    <div class="mt-3">
+        <h3>Ready to Start?</h3>
+        <p class="text-muted mb-2">
+            You can run a preview scan first to see what files will be processed,
+            or start the full pipeline.
+        </p>
+    </div>
+    
+    <div class="wizard-nav">
+        <a href="{{ url_for('setup_output') }}" class="btn btn-secondary">
+            ← Back
+        </a>
+        <div class="btn-group">
+            <a href="{{ url_for('preview') }}" class="btn btn-secondary">
+                👁️ Preview Scan
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-success">
+                🏠 Go to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <h3>📄 Raw Configuration</h3>
+    <p class="text-muted mb-2">
+        This is what will be saved to <code>config.yaml</code>
+    </p>
+    <pre><code>{{ config_yaml }}</code></pre>
+</div>
+{% endblock %}

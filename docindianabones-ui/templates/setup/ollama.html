@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Setup - Ollama Connection{% endblock %}
+{% block subtitle %}Setup Wizard - Step 6 of 8{% endblock %}
+
+{% block content %}
+<div class="wizard-steps">
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Source
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Extensions
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Exclusions
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Keywords
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Thresholds
+    </div>
+    <div class="wizard-step active">
+        <span class="wizard-step-number">6</span>
+        Ollama
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">7</span>
+        Output
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">8</span>
+        Review
+    </div>
+</div>
+
+<div class="card">
+    <h2>🤖 Ollama Configuration</h2>
+    <p class="text-muted mb-3">
+        Configure the Ollama LLM and embedding services. 
+        The pipeline uses LLM for classification and embeddings for similarity.
+    </p>
+    
+    <form method="POST" action="{{ url_for('setup_ollama_save') }}">
+        {% set ollama = config.ollama if config else {} %}
+        
+        <h3 class="mb-2">LLM Service (Classification)</h3>
+        
+        <div class="form-group">
+            <label for="llm_host">LLM Host URL</label>
+            <input type="url" 
+                   id="llm_host" 
+                   name="llm_host" 
+                   value="{{ ollama.get('llm_host', 'http://localhost:11434') }}"
+                   placeholder="http://localhost:11434">
+            <p class="hint">
+                Ollama API endpoint for LLM requests. 
+                In Docker: use container name (e.g., http://ollama-orchestrator:11434)
+            </p>
+        </div>
+        
+        <div class="form-group">
+            <label for="llm_model">LLM Model</label>
+            <input type="text" 
+                   id="llm_model" 
+                   name="llm_model" 
+                   value="{{ ollama.get('llm_model', 'qwen2.5:7b') }}"
+                   placeholder="qwen2.5:7b">
+            <p class="hint">
+                Model for classification tasks. Recommended: qwen2.5:7b or llama3.1:8b
+            </p>
+        </div>
+        
+        <div id="llm-test-result" class="alert hidden mb-3"></div>
+        
+        <button type="button" class="btn btn-secondary mb-3" onclick="testLLM()">
+            🔌 Test LLM Connection
+        </button>
+        
+        <hr style="border-color: var(--border); margin: 1.5rem 0;">
+        
+        <h3 class="mb-2">Embeddings Service (Similarity)</h3>
+        
+        <div class="form-group">
+            <label for="embed_host">Embeddings Host URL</label>
+            <input type="url" 
+                   id="embed_host" 
+                   name="embed_host" 
+                   value="{{ ollama.get('embed_host', 'http://localhost:11434') }}"
+                   placeholder="http://localhost:11434">
+            <p class="hint">
+                Can be same as LLM host, or dedicated embedding server
+            </p>
+        </div>
+        
+        <div class="form-group">
+            <label for="embed_model">Embedding Model</label>
+            <input type="text" 
+                   id="embed_model" 
+                   name="embed_model" 
+                   value="{{ ollama.get('embed_model', 'nomic-embed-text') }}"
+                   placeholder="nomic-embed-text">
+            <p class="hint">
+                Model for generating embeddings. Recommended: nomic-embed-text or bge-m3
+            </p>
+        </div>
+        
+        <div id="embed-test-result" class="alert hidden mb-3"></div>
+        
+        <button type="button" class="btn btn-secondary mb-3" onclick="testEmbed()">
+            🔌 Test Embeddings Connection
+        </button>
+        
+        <hr style="border-color: var(--border); margin: 1.5rem 0;">
+        
+        <div class="form-group">
+            <label for="timeout">Request Timeout (seconds)</label>
+            <input type="number" 
+                   id="timeout" 
+                   name="timeout" 
+                   value="{{ ollama.get('timeout', 120) }}"
+                   min="30" 
+                   max="600"
+                   style="max-width: 150px;">
+            <p class="hint">
+                How long to wait for LLM responses. Increase if you see timeouts.
+            </p>
+        </div>
+        
+        <div class="wizard-nav">
+            <a href="{{ url_for('setup_thresholds') }}" class="btn btn-secondary">
+                ← Back
+            </a>
+            <button type="submit" class="btn">
+                Next: Output →
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+async function testLLM() {
+    const result = document.getElementById('llm-test-result');
+    const host = document.getElementById('llm_host').value;
+    
+    result.className = 'alert alert-warning';
+    result.classList.remove('hidden');
+    result.textContent = 'Testing connection...';
+    
+    try {
+        const response = await fetch('/api/test-ollama', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({host: host, type: 'llm'})
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            result.className = 'alert alert-success';
+            result.textContent = '✓ Connected! Available models: ' + data.models.join(', ');
+        } else {
+            result.className = 'alert alert-error';
+            result.textContent = '✗ ' + data.error;
+        }
+    } catch (e) {
+        result.className = 'alert alert-error';
+        result.textContent = '✗ Connection failed: ' + e.message;
+    }
+}
+
+async function testEmbed() {
+    const result = document.getElementById('embed-test-result');
+    const host = document.getElementById('embed_host').value;
+    
+    result.className = 'alert alert-warning';
+    result.classList.remove('hidden');
+    result.textContent = 'Testing connection...';
+    
+    try {
+        const response = await fetch('/api/test-ollama', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({host: host, type: 'embed'})
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            result.className = 'alert alert-success';
+            result.textContent = '✓ Connected! Available models: ' + data.models.join(', ');
+        } else {
+            result.className = 'alert alert-error';
+            result.textContent = '✗ ' + data.error;
+        }
+    } catch (e) {
+        result.className = 'alert alert-error';
+        result.textContent = '✗ Connection failed: ' + e.message;
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+# DocIndianaBones Category Reference
+# Categories for Archeologist Classification (content type)
+# Format: category_name | description
+
+# Core Categories
+architecture | System design, component structure, schemas, frameworks, technical blueprints
+operations | Processes, workflows, procedures, how things run, operational concerns
+philosophy | Vision, principles, values, paradigms, design philosophy, strategic thinking
+economics | Business model, costs, revenue, ROI, market analysis, financial considerations
+security | Security concerns, access control, encryption, privacy, compliance
+temporal | Time-based concerns, versioning, history, staleness, metadata tracking
+governance | Policies, constraints, decisions, approvals, rules, oversight
+
+# Extended Categories (from prior analysis)
+implementation | Code details, technical implementation, how to build
+integration | System connections, APIs, data flows between components
+requirements | What the system must do, constraints, specifications
+testing | Test strategies, validation, verification approaches
+deployment | How to deploy, infrastructure, environments
+monitoring | Observability, logging, metrics, alerting
+documentation | Meta-docs, guides, references, explanations

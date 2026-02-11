@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Setup - Keywords{% endblock %}
+{% block subtitle %}Setup Wizard - Step 4 of 8{% endblock %}
+
+{% block content %}
+<div class="wizard-steps">
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Source
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Extensions
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Exclusions
+    </div>
+    <div class="wizard-step active">
+        <span class="wizard-step-number">4</span>
+        Keywords
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">5</span>
+        Thresholds
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">6</span>
+        Ollama
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">7</span>
+        Output
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">8</span>
+        Review
+    </div>
+</div>
+
+<div class="card">
+    <h2>🔑 Keywords</h2>
+    <p class="text-muted mb-3">
+        Keywords help the Compass module identify relevant documents.
+        Files containing more of these keywords score higher for relevance.
+    </p>
+    
+    <form method="POST" action="{{ url_for('setup_keywords_save') }}">
+        <div class="form-group">
+            <label>Current keywords:</label>
+            
+            {% set current_keywords = config.keywords if config else [] %}
+            
+            <div class="tag-list" id="keyword-tags">
+                {% for keyword in current_keywords %}
+                <span class="tag">
+                    {{ keyword }}
+                    <span class="remove" onclick="removeKeyword(this)">&times;</span>
+                    <input type="hidden" name="keywords" value="{{ keyword }}">
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="new_keyword">Add keyword:</label>
+            <div style="display: flex; gap: 0.5rem;">
+                <input type="text" 
+                       id="new_keyword" 
+                       placeholder="keyword"
+                       style="max-width: 300px;">
+                <button type="button" class="btn btn-secondary" onclick="addKeyword()">
+                    Add
+                </button>
+            </div>
+            <p class="hint mt-2">
+                Add terms specific to your project (product names, technologies, concepts)
+            </p>
+        </div>
+        
+        <div class="form-group">
+            <label>Preset keyword sets:</label>
+            <div class="btn-group">
+                <button type="button" class="btn btn-sm btn-secondary" onclick="loadPreset('general')">
+                    📚 General Docs
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="loadPreset('software')">
+                    💻 Software Dev
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="loadPreset('business')">
+                    📊 Business
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" onclick="clearKeywords()">
+                    🗑️ Clear All
+                </button>
+            </div>
+        </div>
+        
+        <div class="wizard-nav">
+            <a href="{{ url_for('setup_exclusions') }}" class="btn btn-secondary">
+                ← Back
+            </a>
+            <button type="submit" class="btn">
+                Next: Thresholds →
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+const presets = {
+    general: ['documentation', 'guide', 'tutorial', 'reference', 'manual', 'readme', 'notes', 'summary'],
+    software: ['api', 'architecture', 'design', 'implementation', 'module', 'component', 'service', 'database', 'security', 'testing'],
+    business: ['strategy', 'vision', 'roadmap', 'requirements', 'stakeholder', 'budget', 'timeline', 'milestone', 'deliverable']
+};
+
+function addKeyword() {
+    const input = document.getElementById('new_keyword');
+    const keyword = input.value.trim().toLowerCase();
+    if (!keyword) return;
+    
+    addKeywordTag(keyword);
+    input.value = '';
+}
+
+function addKeywordTag(keyword) {
+    // Check if already exists
+    const existing = document.querySelector(`input[name="keywords"][value="${keyword}"]`);
+    if (existing) return;
+    
+    const tagList = document.getElementById('keyword-tags');
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.innerHTML = `
+        ${keyword}
+        <span class="remove" onclick="removeKeyword(this)">&times;</span>
+        <input type="hidden" name="keywords" value="${keyword}">
+    `;
+    tagList.appendChild(tag);
+}
+
+function removeKeyword(el) {
+    el.closest('.tag').remove();
+}
+
+function loadPreset(presetName) {
+    const keywords = presets[presetName] || [];
+    keywords.forEach(addKeywordTag);
+}
+
+function clearKeywords() {
+    document.getElementById('keyword-tags').innerHTML = '';
+}
+
+// Handle Enter key in input
+document.getElementById('new_keyword').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        addKeyword();
+    }
+});
+</script>
+{% endblock %}

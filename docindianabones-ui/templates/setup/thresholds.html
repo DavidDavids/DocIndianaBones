@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Setup - Thresholds{% endblock %}
+{% block subtitle %}Setup Wizard - Step 5 of 8{% endblock %}
+
+{% block content %}
+<div class="wizard-steps">
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Source
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Extensions
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Exclusions
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Keywords
+    </div>
+    <div class="wizard-step active">
+        <span class="wizard-step-number">5</span>
+        Thresholds
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">6</span>
+        Ollama
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">7</span>
+        Output
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">8</span>
+        Review
+    </div>
+</div>
+
+<div class="card">
+    <h2>📊 Confidence Thresholds</h2>
+    <p class="text-muted mb-3">
+        Configure the confidence thresholds for automatic decisions vs. human review.
+        Lower thresholds = more automation, higher thresholds = more review.
+    </p>
+    
+    <form method="POST" action="{{ url_for('setup_thresholds_save') }}">
+        {% set thresholds = config.thresholds if config else {} %}
+        
+        <div class="form-group">
+            <label for="auto_approve">
+                Auto-Approve Threshold: <span id="auto_approve_val">{{ thresholds.get('auto_approve', 0.50) }}</span>
+            </label>
+            <input type="range" 
+                   id="auto_approve" 
+                   name="auto_approve" 
+                   min="0.1" 
+                   max="0.9" 
+                   step="0.05"
+                   value="{{ thresholds.get('auto_approve', 0.50) }}"
+                   style="width: 100%;"
+                   oninput="document.getElementById('auto_approve_val').textContent = this.value">
+            <p class="hint">
+                Files scoring above this are automatically included. 
+                Below this → sent to review queue. Default: 0.50
+            </p>
+        </div>
+        
+        <div class="form-group">
+            <label for="relevance_minimum">
+                Minimum Relevance: <span id="relevance_minimum_val">{{ thresholds.get('relevance_minimum', 0.30) }}</span>
+            </label>
+            <input type="range" 
+                   id="relevance_minimum" 
+                   name="relevance_minimum" 
+                   min="0.05" 
+                   max="0.5" 
+                   step="0.05"
+                   value="{{ thresholds.get('relevance_minimum', 0.30) }}"
+                   style="width: 100%;"
+                   oninput="document.getElementById('relevance_minimum_val').textContent = this.value">
+            <p class="hint">
+                Files below this relevance are skipped entirely. Default: 0.30
+            </p>
+        </div>
+        
+        <div class="form-group">
+            <label for="dedup_review">
+                Dedup Review Threshold: <span id="dedup_review_val">{{ thresholds.get('dedup_review', 0.72) }}</span>
+            </label>
+            <input type="range" 
+                   id="dedup_review" 
+                   name="dedup_review" 
+                   min="0.5" 
+                   max="0.9" 
+                   step="0.02"
+                   value="{{ thresholds.get('dedup_review', 0.72) }}"
+                   style="width: 100%;"
+                   oninput="document.getElementById('dedup_review_val').textContent = this.value">
+            <p class="hint">
+                Document pairs with similarity between this and auto-merge → review queue. Default: 0.72
+            </p>
+        </div>
+        
+        <div class="form-group">
+            <label for="dedup_auto_merge">
+                Dedup Auto-Merge Threshold: <span id="dedup_auto_merge_val">{{ thresholds.get('dedup_auto_merge', 0.82) }}</span>
+            </label>
+            <input type="range" 
+                   id="dedup_auto_merge" 
+                   name="dedup_auto_merge" 
+                   min="0.7" 
+                   max="0.95" 
+                   step="0.02"
+                   value="{{ thresholds.get('dedup_auto_merge', 0.82) }}"
+                   style="width: 100%;"
+                   oninput="document.getElementById('dedup_auto_merge_val').textContent = this.value">
+            <p class="hint">
+                Document pairs above this similarity are automatically merged. Default: 0.82
+            </p>
+        </div>
+        
+        <div class="wizard-nav">
+            <a href="{{ url_for('setup_keywords') }}" class="btn btn-secondary">
+                ← Back
+            </a>
+            <button type="submit" class="btn">
+                Next: Ollama →
+            </button>
+        </div>
+    </form>
+</div>
+
+{% block extra_css %}
+<style>
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    background: var(--bg-input);
+    border-radius: 4px;
+    outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+}
+</style>
+{% endblock %}
+{% endblock %}

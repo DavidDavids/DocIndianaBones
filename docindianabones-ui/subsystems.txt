@@ -1,0 +1,42 @@
+# DocIndianaBones Subsystem Reference
+# 23 Subsystems for Archeologist Classification
+# Format: subsystem_name | description
+
+# Core Platform (12 subsystems)
+memory | Persistent context, memory tiers (hot/warm/cold), staleness management, retrieval
+security | Authentication, authorization, encryption, access control, credentials, privacy
+agent | Agent architecture, orchestration, multi-agent coordination, agent lifecycle
+technical_architecture | System design, infrastructure, schemas, frameworks, components
+operations | Workflows, processes, procedures, management, orchestration, monitoring
+state_management | State machines, transitions, persistence, checkpointing, recovery
+task | Task execution, scheduling, queues, dependencies, completion tracking
+business_vision | Business model, strategy, market, revenue, ROI, economics
+admin | Administration, configuration, settings, user management, dashboards
+logic_flows | Decision trees, routing logic, conditional flows, branching
+polaris | Polaris subsystem (memory/identity integration)
+tools | Tool definitions, tool calling, MCP, function schemas
+
+# Products (1 subsystem with components)
+natural_assistant | Voice assistant, NaturalAssistant, Auxilium, Senior Health, Mental Health, Fitness addons
+
+# Discord Application (1 subsystem)
+discord_assistant | Discord bot, chat integration, slash commands
+
+# Active Projects
+doc_indiana_bones | DocIndianaBones project, core AI assistant
+discord_assistant | Discord bot, chat integration, slash commands
+natural_assistant | Voice assistant, NaturalAssistant, Auxilium, Senior Health, Mental Health, Fitness addons
+haiberdyn_social | Haiberdyn Social project, social media integration
+
+# Legacy / Historical (Consolidated)
+legacy_projects | General category for older, consolidated projects
+ai_compatibility | AI model compatibility, interoperability
+ai_deception | AI safety, deception detection, alignment
+ai_vs_ai | Multi-AI interaction, AI competition/collaboration
+clone_interviewer | Interview simulation, persona cloning
+rpg_optimizer | RPG mechanics, game optimization
+video_analysis | Video processing, analysis, transcription
+innovation_engine | Innovation frameworks, ideation processes
+
+# Catch-all
+uncategorized | Content that doesn't fit other categories, requires reclassification

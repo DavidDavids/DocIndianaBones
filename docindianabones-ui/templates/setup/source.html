@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Setup - Source Directory{% endblock %}
+{% block subtitle %}Setup Wizard - Step 1 of 8{% endblock %}
+
+{% block content %}
+<div class="wizard-steps">
+    <div class="wizard-step active">
+        <span class="wizard-step-number">1</span>
+        Source
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">2</span>
+        Extensions
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">3</span>
+        Exclusions
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">4</span>
+        Keywords
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">5</span>
+        Thresholds
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">6</span>
+        Ollama
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">7</span>
+        Output
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">8</span>
+        Review
+    </div>
+</div>
+
+<div class="card">
+    <h2>📂 Source Directory</h2>
+    <p class="text-muted mb-3">
+        Enter the path to the directory containing the documents you want to process.
+        This should be the root folder of your knowledge base.
+    </p>
+
+    <form method="POST" action="{{ url_for('setup_source_save') }}">
+        <div class="form-group">
+            <label for="root_directory">Root Directory Path</label>
+            <input type="text" id="root_directory" name="root_directory"
+                value="{{ config.source.root_directory if config and config.source else '' }}"
+                placeholder="/path/to/your/documents" required>
+            <p class="hint">
+                This path must be accessible from inside the container.
+                If you mounted /mnt/c/Documents as /input, use /input here.
+            </p>
+        </div>
+
+        <div class="wizard-nav">
+            <span></span> <!-- Empty span for flex spacing -->
+            <button type="submit" class="btn btn-primary">
+                Next: Inclusions →
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

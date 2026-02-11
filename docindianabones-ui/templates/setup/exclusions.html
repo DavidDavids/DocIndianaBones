@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}Setup - Exclusions{% endblock %}
+{% block subtitle %}Setup Wizard - Step 3 of 8{% endblock %}
+
+{% block content %}
+<div class="wizard-steps">
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Source
+    </div>
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Inclusions
+    </div>
+    <div class="wizard-step active">
+        <span class="wizard-step-number">3</span>
+        Exclusions
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">4</span>
+        Keywords
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">5</span>
+        Thresholds
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">6</span>
+        Ollama
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">7</span>
+        Output
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">8</span>
+        Review
+    </div>
+</div>
+
+<div class="card">
+    <h2>🚫 Exclusions Editor</h2>
+    <p class="text-muted mb-3">
+        Define files and directories to ignore using standard <code>.gitignore</code> syntax.
+    </p>
+
+    <div class="alert alert-info"
+        style="background: rgba(30, 144, 255, 0.1); border: 1px solid rgba(30, 144, 255, 0.2); color: #8ecae6;">
+        <strong>💡 Pro Tip:</strong> You can use `!` to re-include specific files inside ignored directories.
+    </div>
+
+    <form method="POST" action="{{ url_for('setup_exclusions_save') }}" id="exclusions-form">
+        <div class="row">
+            <div class="col-8">
+                <!-- Tag Manager Interface -->
+                <div class="form-group">
+                    <label>Exclusion Patterns:</label>
+                    <div class="input-group mb-2">
+                        <input type="text" id="new-pattern-input" class="form-control"
+                            style="background: var(--bg-card); color: var(--text); border-color: var(--border);"
+                            placeholder="Type pattern (e.g. *.log) and press Enter">
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="button" onclick="addFromInput()">Add</button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Tag List -->
+                    <div id="tag-container"
+                        style="min-height: 200px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 4px; padding: 10px;">
+                        <!-- Tags injected by JS -->
+                    </div>
+
+                    <!-- Hidden field for actual submission (preserves gitignore format) -->
+                    <textarea name="exclusions_text" id="exclusions_text"
+                        style="display:none;">{% if config.source.exclude_directories %}{{ config.source.exclude_directories | join('\n') }}{% endif %}</textarea>
+
+                    <div class="quick-adds mt-3">
+                        <small class="text-muted" style="color: #cbd5e0 !important;">Quick Add:</small>
+                        <button type="button" class="btn btn-xs btn-outline-secondary"
+                            onclick="addPattern('node_modules/')">node_modules/</button>
+                        <button type="button" class="btn btn-xs btn-outline-secondary"
+                            onclick="addPattern('__pycache__/')">__pycache__/</button>
+                        <button type="button" class="btn btn-xs btn-outline-secondary"
+                            onclick="addPattern('*.log')">*.log</button>
+                        <button type="button" class="btn btn-xs btn-outline-secondary"
+                            onclick="addPattern('.git/')">.git/</button>
+                        <button type="button" class="btn btn-xs btn-outline-secondary"
+                            onclick="addPattern('.env')">.env</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="test-panel"
+                    style="background: var(--bg-card); padding: 15px; border-radius: 4px; border: 1px solid var(--border);">
+                    <h5 style="color: var(--text);">🧪 Test Your Patterns</h5>
+                    <p class="small text-muted">Check how a specific path is handled.</p>
+
+                    <div class="form-group">
+                        <input type="text" id="test-path" class="form-control"
+                            style="background: rgba(0,0,0,0.2); color: var(--text); border-color: var(--border);"
+                            placeholder="path/to/check.txt">
+                    </div>
+
+                    <div id="test-result" class="mt-2" style="display:none;">
+                        <span class="badge" id="result-badge"></span>
+                        <p class="small mt-1" id="result-message" style="color: var(--text-muted);"></p>
+                    </div>
+
+                    <hr style="border-color: var(--border);">
+
+                    <h6 style="color: var(--text);">Legend</h6>
+                    <ul class="list-unstyled small text-muted">
+                        <li class="mb-1"><span class="badge badge-success">Included</span> Standard file.</li>
+                        <li class="mb-1"><span class="badge badge-danger">Excluded</span> Matches an ignore pattern.
+                        </li>
+                        <li class="mb-1"><span class="badge badge-warning text-dark">Included (Override)</span>
+                            "Cherry-picked" by `!` rule.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="wizard-nav mt-4">
+            <a href="{{ url_for('setup_inclusions') }}" class="btn btn-secondary">
+                ← Back
+            </a>
+            <button type="submit" class="btn btn-primary">
+                Next: Keywords →
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* Dark Theme Styles just for this component */
+    .pattern-tag {
+        display: inline-flex;
+        align-items: center;
+        background: #2d3748;
+        /* Darker blue-grey */
+        color: #e2e8f0;
+        padding: 4px 10px;
+        margin: 4px;
+        border-radius: 15px;
+        font-family: 'Fira Code', monospace;
+        font-size: 0.85rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .pattern-tag .remove-btn {
+        margin-left: 8px;
+        cursor: pointer;
+        color: #a0aec0;
+        font-weight: bold;
+    }
+
+    .pattern-tag .remove-btn:hover {
+        color: #fc8181;
+    }
+
+    .btn-xs {
+        padding: 0.1rem 0.4rem;
+        font-size: 0.75rem;
+        margin-right: 4px;
+        border-color: var(--border);
+        color: var(--text-muted);
+    }
+
+    .btn-xs:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text);
+    }
+
+    /* High Contrast Quick Add Buttons */
+    .quick-adds .btn-outline-secondary {
+        color: #e2e8f0;
+        /* Light text */
+        border-color: #4a5568;
+        background-color: #2d3748;
+        /* Dark background */
+        margin: 2px;
+    }
+
+    .quick-adds .btn-outline-secondary:hover {
+        background-color: #4a5568;
+        color: #ffffff;
+        border-color: #718096;
+    }
+
+    /* Badge colors with forced high contrast */
+    .badge-success {
+        background-color: #28a745;
+        color: #ffffff !important;
+    }
+
+    .badge-danger {
+        /* High contrast red for Exclusion tags */
+        background-color: #e53e3e;
+        color: #ffffff !important;
+    }
+
+    .badge-warning {
+        background-color: #feebc8;
+        color: #744210 !important;
+        /* Dark brown text for contrast on yellow */
+    }
+</style>
+
+<script>
+    // Init: Load tags from hidden textarea
+    document.addEventListener('DOMContentLoaded', () => {
+        refreshTags();
+    });
+
+    // Handle Enter in input
+    document.getElementById('new-pattern-input').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addFromInput();
+        }
+    });
+
+    function addFromInput() {
+        const input = document.getElementById('new-pattern-input');
+        const val = input.value.trim();
+        if (val) {
+            addPattern(val);
+            input.value = '';
+        }
+    }
+
+    function addPattern(pattern) {
+        const hiddenArea = document.getElementById('exclusions_text');
+        let current = hiddenArea.value.split('\n').map(s => s.trim()).filter(s => s);
+
+        if (!current.includes(pattern)) {
+            current.push(pattern);
+            hiddenArea.value = current.join('\n');
+            refreshTags();
+            testPath(); // Re-test with new pattern
+        }
+    }
+
+    function removePattern(pattern) {
+        const hiddenArea = document.getElementById('exclusions_text');
+        let current = hiddenArea.value.split('\n').map(s => s.trim()).filter(s => s);
+
+        const index = current.indexOf(pattern);
+        if (index > -1) {
+            current.splice(index, 1);
+            hiddenArea.value = current.join('\n');
+            refreshTags();
+            testPath(); // Re-test
+        }
+    }
+
+    function refreshTags() {
+        const hiddenArea = document.getElementById('exclusions_text');
+        const container = document.getElementById('tag-container');
+        const patterns = hiddenArea.value.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#')); // Hide comments from UI tags for now
+
+        container.innerHTML = '';
+
+        if (patterns.length === 0) {
+            container.innerHTML = '<span class="text-muted small" style="padding: 10px; display:block;">No exclusion patterns defined.</span>';
+            return;
+        }
+
+        patterns.forEach(p => {
+            const tag = document.createElement('div');
+            tag.className = 'pattern-tag';
+            tag.innerHTML = `
+            ${escapeHtml(p)}
+            <span class="remove-btn" onclick="removePattern('${escapeHtml(p).replace(/'/g, "\\'")}')">&times;</span>
+        `;
+            container.appendChild(tag);
+        });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Live Test Logic
+    const testInput = document.getElementById('test-path');
+    let debounceTimer;
+
+    function testPath() {
+        const path = testInput.value.trim();
+        if (!path) {
+            document.getElementById('test-result').style.display = 'none';
+            return;
+        }
+
+        const patterns = document.getElementById('exclusions_text').value;
+
+        fetch('/api/match-path', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ path: path, patterns: patterns })
+        })
+            .then(r => r.json())
+            .then(data => {
+                const resultDiv = document.getElementById('test-result');
+                const badge = document.getElementById('result-badge');
+                const msg = document.getElementById('result-message');
+
+                resultDiv.style.display = 'block';
+                badge.className = `badge badge-${data.color === 'yellow' ? 'warning' : data.color === 'red' ? 'danger' : 'success'}`;
+                badge.textContent = data.label;
+                if (data.color === 'yellow') badge.classList.add('text-dark');
+
+                msg.textContent = data.message;
+            });
+    }
+
+    testInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(testPath, 500);
+    });
+</script>
+{% endblock %}

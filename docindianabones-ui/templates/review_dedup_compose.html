@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compose Dedup Chunk - DocIndianaBones</title>
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-code: #0f0f1a;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --text: #eee;
+            --text-muted: #888;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #ef4444;
+            --info: #60a5fa;
+            --border: #333;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .nav-links a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        .progress-info {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .composition-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 1400px) {
+            .composition-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .composition-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .source-panel {
+            background: var(--bg-card);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid var(--border);
+        }
+        
+        .source-panel.selected {
+            border-color: var(--success);
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+        }
+        
+        .panel-header {
+            background: var(--bg-code);
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .panel-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .panel-header input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--success);
+        }
+        
+        .panel-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+            max-height: 400px;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            flex: 1;
+        }
+        
+        .panel-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .panel-content::-webkit-scrollbar-track {
+            background: var(--bg-code);
+        }
+        
+        .panel-content::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+        
+        .composition-preview {
+            background: var(--bg-card);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid var(--info);
+            grid-column: 1 / -1;
+        }
+        
+        .preview-header {
+            background: var(--bg-code);
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .preview-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--info);
+        }
+        
+        .preview-content {
+            padding: 1.5rem;
+            overflow-y: auto;
+            max-height: 300px;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+        
+        .preview-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .preview-content::-webkit-scrollbar-track {
+            background: var(--bg-code);
+        }
+        
+        .preview-content::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+        
+        .composition-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 1.5rem;
+            background: var(--bg-code);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            resize: vertical;
+        }
+        
+        .composition-textarea:focus {
+            outline: none;
+            border-color: var(--info);
+            box-shadow: 0 0 8px rgba(96, 165, 250, 0.3);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-dark);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        .btn-guidance {
+            border-color: var(--info);
+            color: var(--info);
+        }
+        
+        .btn-guidance:hover {
+            background: var(--info);
+            color: var(--bg-dark);
+        }
+        
+        .btn-approve {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        
+        .btn-approve:hover {
+            background: var(--success);
+            color: var(--bg-dark);
+        }
+        
+        .btn-skip {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+        
+        .btn-skip:hover {
+            background: var(--warning);
+            color: var(--bg-dark);
+        }
+        
+        .guidance-panel {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--info);
+            display: none;
+        }
+        
+        .guidance-panel.active {
+            display: block;
+        }
+        
+        .guidance-panel h4 {
+            color: var(--info);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .guidance-panel p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+        
+        .metadata-row {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .metadata-item {
+            text-align: center;
+        }
+        
+        .metadata-item label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .metadata-item .value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .keyboard-hint {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+        
+        kbd {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.15rem 0.4rem;
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+        
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--info);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-spinner.active {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body data-index="{{ index }}" data-total="{{ total }}">
+    <div class="container">
+        <header>
+            <div class="nav-links">
+                <a href="/">← Dashboard</a>
+                <a href="/queue/dedup">Queue List</a>
+            </div>
+            <div class="progress-info">
+                Composing dedup chunk {{ index + 1 }} of {{ total }}
+            </div>
+        </header>
+        
+        <div class="metadata-row">
+            <div class="metadata-item">
+                <label>Cluster Size</label>
+                <span class="value">{{ block_count }} blocks</span>
+            </div>
+            <div class="metadata-item">
+                <label>Action</label>
+                <span class="value">Select & Compose</span>
+            </div>
+            <div class="metadata-item">
+                <label>Task</label>
+                <span class="value">Create Canonical Result</span>
+            </div>
+        </div>
+        
+        <h2 style="margin-bottom: 1rem; font-size: 1.1rem;">Step 1: Select Blocks to Compose</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+            Check the boxes next to blocks you want to include in the canonical composition. 
+            You can select all blocks or pick specific ones to merge together.
+        </p>
+        
+        <div class="composition-layout">
+            {% for block in blocks %}
+            <div class="source-panel" id="block-{{ loop.index0 }}">
+                <div class="panel-header">
+                    <h3>📄 Block {{ loop.index }}</h3>
+                    <input type="checkbox" class="block-selector" value="{{ loop.index0 }}" 
+                           data-block-index="{{ loop.index0 }}"
+                           onchange="updateCompositionPreview()">
+                </div>
+                <div class="panel-content">
+                    {{ block.get('content', 'No content available')[:1000] }}
+                    {% if block.get('content', '')|length > 1000 %}
+                    <p style="color: var(--text-muted); margin-top: 1rem;">... (truncated)</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <h2 style="margin-bottom: 1rem; margin-top: 2rem; font-size: 1.1rem;">Step 2: Compose Canonical Chunk</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+            Edit the composition below. You can:
+            <br>• Copy/paste text from the blocks above
+            <br>• Get LLM suggestions using the "Get Guidance" button
+            <br>• Preserve source attribution with [source:filename] prefixes
+        </p>
+        
+        <div class="guidance-panel" id="guidance-panel">
+            <h4>💡 LLM Composition Guidance</h4>
+            <p id="guidance-text"></p>
+        </div>
+        
+        <form action="/compose/dedup/{{ index }}" method="POST" id="composition-form">
+            <textarea name="composition" id="composition-textarea" 
+                      class="composition-textarea"
+                      placeholder="Compose the canonical chunk here. Include all unique information from selected blocks, removing redundancy. Preserve source attribution."></textarea>
+        </form>
+        
+        <div class="actions">
+            <button type="button" class="btn btn-guidance" onclick="requestLLMGuidance()">
+                <span class="loading-spinner" id="guidance-spinner"></span>
+                💡 Get LLM Guidance
+            </button>
+            
+            <form action="/compose/dedup/{{ index }}" method="POST" style="display: contents;">
+                <input type="hidden" name="action" value="approve">
+                <input type="hidden" name="composition" id="hidden-composition">
+                <button type="submit" class="btn btn-approve" onclick="copyCompositionToHidden()">
+                    ✓ Approve Composition
+                </button>
+            </form>
+            
+            <a href="/review/dedup/{{ index if index + 1 >= total else index + 1 }}" class="btn btn-skip">
+                → Skip This Dedup
+            </a>
+        </div>
+        
+        <div class="keyboard-hint">
+            <kbd>Ctrl+Enter</kbd> Approve &nbsp;&nbsp;
+            <kbd>Ctrl+G</kbd> Get Guidance &nbsp;&nbsp;
+            <kbd>←</kbd> Previous &nbsp;&nbsp;
+            <kbd>→</kbd> Next
+        </div>
+    </div>
+    
+    <script>
+        // Update preview when blocks are selected
+        function updateCompositionPreview() {
+            // This can be extended to show live preview of selected blocks
+            var selected = document.querySelectorAll('.block-selector:checked');
+            var panels = document.querySelectorAll('.source-panel');
+            
+            panels.forEach(function(panel) {
+                panel.classList.remove('selected');
+            });
+            
+            selected.forEach(function(checkbox) {
+                var panelId = 'block-' + checkbox.getAttribute('data-block-index');
+                var panel = document.getElementById(panelId);
+                if (panel) {
+                    panel.classList.add('selected');
+                }
+            });
+        }
+        
+        // Request LLM composition guidance
+        function requestLLMGuidance() {
+            var selected = [];
+            document.querySelectorAll('.block-selector:checked').forEach(function(cb) {
+                selected.push(cb.getAttribute('data-block-index'));
+            });
+            
+            if (selected.length === 0) {
+                alert('Please select at least one block first');
+                return;
+            }
+            
+            var spinner = document.getElementById('guidance-spinner');
+            spinner.classList.add('active');
+            
+            var formData = new FormData();
+            formData.append('action', 'compose');
+            selected.forEach(function(idx) {
+                formData.append('selected_blocks[]', idx);
+            });
+            
+            fetch('/compose/dedup/{{ index }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                spinner.classList.remove('active');
+                if (data.success) {
+                    document.getElementById('guidance-text').textContent = data.guidance;
+                    document.getElementById('guidance-panel').classList.add('active');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                spinner.classList.remove('active');
+                alert('Error getting guidance: ' + error);
+            });
+        }
+        
+        // Copy composition to hidden field before submit
+        function copyCompositionToHidden() {
+            var composition = document.getElementById('composition-textarea').value;
+            if (!composition.trim()) {
+                alert('Please write or compose the canonical chunk first');
+                return false;
+            }
+            document.getElementById('hidden-composition').value = composition;
+            return true;
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey) {
+                if (e.key === 'Enter' || e.key === 'g') {
+                    e.preventDefault();
+                    if (e.key === 'Enter') {
+                        if (copyCompositionToHidden()) {
+                            document.getElementById('composition-form').submit();
+                        }
+                    } else if (e.key === 'g') {
+                        requestLLMGuidance();
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

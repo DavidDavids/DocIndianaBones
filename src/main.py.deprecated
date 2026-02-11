@@ -1,0 +1,890 @@
+"""
+DocIndianaBones Main Pipeline
+=============================
+
+Orchestrates the full document excavation and knowledge consolidation pipeline.
+
+Pipeline stages:
+    1. Compass   - Discover and catalog documents
+    2. Excavator - Extract logical blocks
+    3. Archeologist - Classify with learning
+    4. Curator   - Write with metadata
+    5. Archivist - Organize, deduplicate, archive
+
+Features:
+    - Full pipeline or individual stage execution
+    - Checkpoint/resume for WSL stability
+    - Configurable via CLI and environment variables
+    - Structured logging throughout
+
+Usage:
+    # Full pipeline
+    python -m src.main /path/to/documents -o ./output
+    
+    # Individual stages
+    python -m src.main /path/to/documents --stage compass
+    python -m src.main /path/to/documents --stage excavator
+    
+    # Resume from checkpoint
+    python -m src.main /path/to/documents --resume
+
+Copyright © 2025 HaiberDyn. All rights reserved.
+"""
+
+import json
+import logging
+import sys
+from pathlib import Path
+from datetime import datetime
+from typing import Optional, List
+from dataclasses import asdict
+
+try:
+    # Try relative imports (when src is part of a package)
+    from .config import (
+        PipelineConfig,
+        CompassConfig,
+        ExcavatorConfig,
+        ArcheologistConfig,
+        DeduplicationConfig,
+        ThrottleConfig,
+        OllamaConfig
+    )
+
+    from .compass import Compass
+    from .excavator import Excavator
+    from .archeologist import Archeologist
+    from .curator import Curator
+    from .archivist import Archivist
+    from .models import Manifest, Block
+except ImportError:
+    # Fall back to absolute imports (when src is added to sys.path)
+    from config import (
+        PipelineConfig,
+        CompassConfig,
+        ExcavatorConfig,
+        ArcheologistConfig,
+        DeduplicationConfig,
+        ThrottleConfig,
+        OllamaConfig
+    )
+
+    from compass import Compass
+    from excavator import Excavator
+    from archeologist import Archeologist
+    from curator import Curator
+    from archivist import Archivist
+    from models import Manifest, Block
+
+logger = logging.getLogger(__name__)
+
+
+class Pipeline:
+    """
+    Main pipeline orchestrator for DocIndianaBones.
+    
+    Manages the flow through all processing stages with
+    checkpoint/resume capability and structured logging.
+    """
+    
+    STAGES = ["compass", "excavator", "archeologist", "curator", "archivist"]
+    
+    def __init__(
+        self,
+        source_dir: Path,
+        output_dir: Path,
+        config: Optional[PipelineConfig] = None
+    ):
+        """
+        Initialize pipeline.
+        
+        Args:
+            source_dir: Directory with source documents
+            output_dir: Directory for all outputs
+            config: Pipeline configuration
+        """
+        self.source_dir = Path(source_dir)
+        self.output_dir = Path(output_dir)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        
+        # Use provided config or create from environment
+        self.config = config or PipelineConfig.from_env()
+        self.config.compass.root_dir = str(self.source_dir)
+        self.config.output_dir = self.output_dir
+        
+        # Stage output directories
+        self.compass_dir = self.output_dir / "1_compass"
+        self.excavator_dir = self.output_dir / "2_excavator"
+        self.archeologist_dir = self.output_dir / "3_archeologist"
+        self.curator_dir = self.output_dir / "4_curator"
+        self.archive_dir = self.output_dir / "5_archive"
+        self.queues_dir = self.output_dir / "queues"
+        
+        # Create directories
+        for d in [
+            self.compass_dir, self.excavator_dir, 
+            self.archeologist_dir, self.curator_dir, 
+            self.archive_dir, self.queues_dir
+        ]:
+            d.mkdir(parents=True, exist_ok=True)
+        
+        # Pipeline state
+        self.checkpoint_file = self.output_dir / "pipeline_checkpoint.json"
+        self._last_completed_stage: Optional[str] = None
+        
+        # Load checkpoint if exists
+        self._load_checkpoint()
+    
+    def _load_checkpoint(self) -> None:
+        """Load pipeline checkpoint if exists."""
+        if self.checkpoint_file.exists():
+            try:
+                with open(self.checkpoint_file, 'r') as f:
+                    data = json.load(f)
+                    self._last_completed_stage = data.get("last_completed_stage")
+                    logger.info(
+                        f"Loaded checkpoint: last completed = "
+                        f"{self._last_completed_stage}"
+                    )
+            except Exception as e:
+                logger.warning(f"Failed to load checkpoint: {e}")
+    
+    def _save_checkpoint(self, stage: str) -> None:
+        """Save pipeline checkpoint."""
+        with open(self.checkpoint_file, 'w') as f:
+            json.dump({
+                "last_completed_stage": stage,
+                "timestamp": datetime.now().isoformat()
+            }, f, indent=2)
+        self._last_completed_stage = stage
+    def _get_resume_stage(self) -> Optional[str]:
+        """Get the stage to resume from."""
+        if not self._last_completed_stage:
+            return None
+        
+        try:
+            idx = self.STAGES.index(self._last_completed_stage)
+            if idx + 1 < len(self.STAGES):
+                return self.STAGES[idx + 1]
+        except ValueError:
+            pass
+        
+        return None
+    
+    def _has_pending_reviews(self) -> bool:
+        """
+        Check if any review queues have pending items.
+        
+        Per architectural design: UI blocks 'Continue' if queues are not empty.
+        Backend also pauses if it detects pending items to ensure integrity.
+        """
+        if not self.queues_dir.exists():
+            return False
+            
+        queue_files = [
+            "classification_queue.jsonl",
+            "dedup_queue.jsonl",
+            "contradiction_queue.jsonl"
+        ]
+        
+        for q_file in queue_files:
+            path = self.queues_dir / q_file
+            if path.exists():
+                try:
+                    with open(path, 'r', encoding='utf-8') as f:
+                        for line in f:
+                            if line.strip():
+                                # Any non-empty line represents a pending item
+                                # In a more complex version, we'd check 'status'
+                                return True
+                except Exception as e:
+                    logger.warning(f"Error checking queue file {path}: {e}")
+                    
+        return False
+    
+    # =========================================================================
+    # Stage Runners
+    # =========================================================================
+    
+    def run_compass(self) -> dict:
+        """Run Compass stage: Document discovery."""
+        logger.info("=" * 60)
+        logger.info("[STAGE:compass] COMPASS - Document Discovery")
+        logger.info("=" * 60)
+        
+        # Use config already created, update for this stage
+        compass_config = self.config.compass
+        compass_config.root_dir = self.source_dir
+        compass_config.manifest_path = self.compass_dir / "manifest.json"
+        compass_config.checkpoint_path = self.compass_dir / "compass_checkpoint.json"
+        
+        # AUTO-PURGE: If not resuming, clear the compass directory to prevent "dirty" state
+        # SAFETY: If manifest.json exists, DO NOT purge. The user wants to keep their review.
+        import shutil
+        if self.compass_dir.exists() and not (self.config.compass.checkpoint_path.exists()):
+            manifest_exists = (self.compass_dir / "manifest.json").exists()
+            if manifest_exists:
+                logger.info(f"Manifest found at {self.compass_dir}. SKIPPING auto-purge to preserve user review.")
+            else:
+                logger.info(f"Auto-purging Compass directory (clean start): {self.compass_dir}")
+                for item in self.compass_dir.iterdir():
+                    if item.is_dir():
+                        shutil.rmtree(item)
+                    else:
+                        item.unlink()
+        
+        compass = Compass(compass_config, self.config.throttle)
+        manifest = compass.discover()
+        
+        # Save manifest to disk for downstream stages
+        if manifest:
+            manifest_path = self.compass_dir / "manifest.json"
+            manifest.to_json(manifest_path)
+            logger.info(f"Manifest saved to: {manifest_path}")
+            
+            # CHECK FOR PENDING REVIEW - PAUSE PIPELINE IF NEEDED
+            if manifest.pending_review > 0:
+                logger.warning(
+                    f"⚠️  COMPASS PAUSED: {manifest.pending_review} files require human review"
+                )
+                logger.warning(
+                    f"   Navigate to the Reviewer UI and complete manifest review before continuing."
+                )
+                logger.warning(
+                    f"   Review URL: http://dib.haiberdyn.local/review/manifest"
+                )
+                
+                # CRITICAL: DON'T save checkpoint yet - review incomplete
+                # User work preserved in manifest.json, but checkpoint waits for review completion
+                return {
+                    "status": "paused_for_review",
+                    "pending_files": manifest.pending_review,
+                    "message": "Human review required before proceeding to Excavator"
+                }
+        
+        # ONLY save checkpoint when review is complete (pending_review == 0 or no pending files)
+        self._save_checkpoint("compass")
+        
+        return {
+            "stage": "compass",
+            "files_discovered": len(manifest.files) if manifest and manifest.files else 0,
+            "manifest_path": str(compass_config.manifest_path)
+        }
+    
+    def run_excavator(self) -> dict:
+        """Run Excavator stage: Block extraction."""
+        logger.info("=" * 60)
+        logger.info("[STAGE:excavator] EXCAVATOR - Block Extraction")
+        logger.info("=" * 60)
+        
+        # Get manifest from compass
+        manifest_path = self.compass_dir / "manifest.json"
+        if not manifest_path.exists():
+            raise RuntimeError("Compass manifest not found. Run compass first.")
+        
+        # Load the manifest
+        manifest = Manifest.from_json(manifest_path)
+        
+        # Create excavator config
+        excavator_config = ExcavatorConfig(
+            checkpoint_path=self.excavator_dir / "excavator_checkpoint.json"
+        )
+        
+        excavator = Excavator(
+            excavator_config, 
+            self.config.throttle
+        )
+        
+        # Extract blocks from all files with progress tracking
+        blocks = []
+        files_list = manifest.files if hasattr(manifest, 'files') else []
+        for idx, block in enumerate(excavator.extract_all(manifest), 1):
+            blocks.append(block)
+            # Log progress every 10 blocks or so
+            if idx % 10 == 0:
+                logger.info(f"[FILE:{idx}/{len(files_list)}] Excavated {idx} blocks...")
+        
+        logger.info(f"Excavated {len(blocks)} blocks")
+        
+        # Save blocks as JSON for downstream stages
+        if blocks:
+            blocks_path = self.excavator_dir / "all_blocks.json"
+            blocks_data = [asdict(block) for block in blocks]
+            with open(blocks_path, 'w') as f:
+                json.dump(blocks_data, f, indent=2, default=str)
+            logger.info(f"Blocks saved to: {blocks_path}")
+        
+        self._save_checkpoint("excavator")
+        
+        return {
+            "stage": "excavator",
+            "blocks_extracted": len(blocks),
+            "output_dir": str(self.excavator_dir)
+        }
+    
+    def run_archeologist(self) -> dict:
+        """Run Archeologist stage: Classification with learning."""
+        logger.info("=" * 60)
+        logger.info("[STAGE:archeologist] ARCHEOLOGIST - Classification")
+        logger.info("=" * 60)
+        
+        # Get blocks from excavator
+        blocks_path = self.excavator_dir / "all_blocks.json"
+        if not blocks_path.exists():
+            raise RuntimeError("Excavator blocks not found. Run excavator first.")
+        
+        archeologist_config = ArcheologistConfig(
+            subsystems_file=Path(__file__).parent.parent / "subsystems.txt",
+            categories_file=Path(__file__).parent.parent / "categories.txt"
+        )
+        
+        archeologist = Archeologist(
+            archeologist_config,
+            self.config.ollama,
+            self.config.throttle
+        )
+        
+        # Load blocks
+        with open(blocks_path, 'r') as f:
+            blocks_data = json.load(f)
+        
+        from .models import Block
+        blocks = [Block.from_dict(b) for b in blocks_data]
+        
+        classified = []
+        review_queue = []
+        total_blocks = len(blocks)
+        
+        for idx, block in enumerate(blocks, 1):
+            classified_block = archeologist.classify(block)
+            
+            if classified_block.classification_confidence < 0.5:
+                review_queue.append(classified_block)
+            
+            # Log progress every 50 blocks
+            if idx % 50 == 0:
+                logger.info(f"[FILE:{idx}/{total_blocks}] Classified {idx} blocks...")
+            
+            classified.append(classified_block)
+        
+        # Save classified blocks
+        output_path = self.archeologist_dir / "classified_blocks.json"
+        with open(output_path, 'w') as f:
+            json.dump([asdict(b) for b in classified], f, indent=2, default=str)
+        
+        # Save review queue
+        if review_queue:
+            review_path = self.archeologist_dir / "review_queue.json"
+            with open(review_path, 'w') as f:
+                json.dump([b.to_dict() for b in review_queue], f, indent=2)
+        
+        self._save_checkpoint("archeologist")
+        
+        return {
+            "stage": "archeologist",
+            "blocks_classified": len(classified),
+            "needs_review": len(review_queue),
+            "output_path": str(output_path)
+        }
+    
+    def run_curator(self) -> dict:
+        """Run Curator stage: Write with metadata."""
+        logger.info("=" * 60)
+        logger.info("[STAGE:curator] CURATOR - Document Writing")
+        logger.info("=" * 60)
+        
+        # Get classified blocks
+        blocks_path = self.archeologist_dir / "classified_blocks.json"
+        if not blocks_path.exists():
+            raise RuntimeError(
+                "Classified blocks not found. Run archeologist first."
+            )
+        
+        # Load blocks
+        with open(blocks_path, 'r') as f:
+            blocks_data = json.load(f)
+        
+        blocks = [Block.from_dict(b) for b in blocks_data]
+        
+        # Create curator and write blocks
+        curator = Curator(
+            output_dir=self.curator_dir,
+            throttle=self.config.throttle
+        )
+        
+        # Write all blocks (curator handles grouping by source)
+        curator.write_all(blocks, resume=False)
+        
+        self._save_checkpoint("curator")
+        
+        return {
+            "stage": "curator",
+            "blocks_written": curator._blocks_written,
+            "files_created": curator._files_created,
+            "output_dir": str(self.curator_dir)
+        }
+    
+    def run_archivist(self) -> dict:
+        """
+        Run Archivist stage: Archive building with dedup/contradiction blocking.
+        
+        Per PROJECT_STATUS.md Archivist Architecture:
+        - Pass 1a: Sort Curator files by primary tag into working files
+        - Pass 1b: Semantic dedup/contradiction detection
+        - If dedup_queue or contradiction_queue have items: BLOCK pipeline
+        - [User blocking phase: Interactive resolution]
+        - Pass 2: Narrative reordering and vision/detail separation
+        """
+        logger.info("=" * 60)
+        logger.info("[STAGE:archivist] ARCHIVIST - Archive Building")
+        logger.info("=" * 60)
+        
+        archivist = Archivist(
+            input_dir=self.curator_dir,
+            output_dir=self.archive_dir,
+            dedup_config=self.config.deduplication,
+            ollama_config=self.config.ollama,
+            throttle=self.config.throttle
+        )
+        
+        summary = archivist.run()
+        
+        # Check if queues have items - if so, pause pipeline for user resolution
+        dedup_queue_count = summary.get("queued_for_review", 0)
+        contradiction_queue_count = summary.get("contradictions_found", 0)
+        
+        if dedup_queue_count > 0 or contradiction_queue_count > 0:
+            self._save_checkpoint("curator") # Force restart to skip to archivist resume logic
+            logger.info(
+                f"❌ Pipeline paused for dedup/contradiction resolution"
+            )
+            logger.info(
+                f"   Dedup queue items: {dedup_queue_count}"
+            )
+            logger.info(
+                f"   Contradiction queue items: {contradiction_queue_count}"
+            )
+            logger.info(
+                f"   Review URL: http://dib.haiberdyn.local/queue/dedup"
+            )
+            
+            return {
+                "stage": "archivist",
+                "status": "paused_for_review",
+                "reason": "dedup_resolution",
+                **summary
+            }
+        
+        logger.info("✓ Archivist complete: no dedup/contradiction items to review")
+        
+        return {
+            "stage": "archivist",
+            "status": "complete",
+            **summary
+        }
+    
+    # =========================================================================
+    # Main Entry Points
+    # =========================================================================
+    
+    def run_stage(self, stage: str) -> dict:
+        """Run a single stage."""
+        runners = {
+            "compass": self.run_compass,
+            "excavator": self.run_excavator,
+            "archeologist": self.run_archeologist,
+            "curator": self.run_curator,
+            "archivist": self.run_archivist
+        }
+        
+        if stage not in runners:
+            raise ValueError(f"Unknown stage: {stage}")
+        
+        return runners[stage]()
+    
+    def run(self, resume: bool = False) -> List[dict]:
+        """
+        Run full pipeline.
+        
+        Args:
+            resume: If True, resume from last checkpoint
+            
+        Returns:
+            List of stage results
+        """
+        start_stage = None
+        
+        if resume:
+            start_stage = self._get_resume_stage()
+            if start_stage:
+                logger.info(f"Resuming from stage: {start_stage}")
+            else:
+                # SPECIAL CASE: If we were in archivist and paused, start_idx calculation needs help
+                if self._last_completed_stage == "archivist":
+                    logger.info("Pipeline already reached final stage (Archivist), checking for pending reviews...")
+                else:
+                    logger.info("No resume point found, starting from beginning")
+        
+        results = []
+        start_idx = 0
+        
+        if start_stage:
+            try:
+                start_idx = self.STAGES.index(start_stage)
+            except ValueError:
+                pass
+        
+        for stage in self.STAGES[start_idx:]:
+            try:
+                result = self.run_stage(stage)
+                
+                # CRITICAL: Check if stage paused for human review
+                if result.get('status') == 'paused_for_review':
+                    logger.info(f"Pipeline paused after {stage} for human review")
+                    results.append(result)
+                    break  # Stop processing further stages - user must complete review
+                
+                # NEW: Block if ANY queues have pending items before moving to next stage
+                if self._has_pending_reviews():
+                    logger.warning(f"[PAUSE:REVIEWS_PENDING] Pipeline paused after {stage}: items in review queues")
+                    pause_result = {
+                        "stage": stage,
+                        "status": "paused_for_review",
+                        "message": "Review queues contain pending items"
+                    }
+                    results.append(pause_result)
+                    break 
+                
+                results.append(result)
+                logger.info(f"Stage {stage} complete: {result}")
+            except Exception as e:
+                logger.error(f"Stage {stage} failed: {e}")
+                raise
+        
+        return results
+    
+    def run_streaming(self) -> dict:
+        """
+        Run pipeline in streaming mode per DESIGN.md.
+        
+        "Stream each block immediately to Archeologist (no memory accumulation)"
+        
+        Excavator yields blocks → Archeologist classifies inline → 
+        Curator writes incrementally → Archivist builds archive.
+        
+        This avoids loading all blocks into memory, enabling processing
+        of very large document collections on constrained systems.
+        
+        Returns:
+            Summary dict with counts
+        """
+        logger.info("=" * 60)
+        logger.info("STREAMING PIPELINE MODE")
+        logger.info("=" * 60)
+        
+        # Stage 1: Compass (must run first to create manifest)
+        compass_result = self.run_compass()
+        manifest_path = self.compass_dir / "manifest.json"
+        
+        # Load manifest (small file, OK to load)
+        from .models import Manifest
+        manifest = Manifest.from_json(manifest_path)
+        
+        # Initialize components
+        excavator_config = ExcavatorConfig(
+            output_directory=str(self.excavator_dir)
+        )
+        excavator = Excavator(excavator_config, self.config.throttle)
+        
+        archeologist_config = ArcheologistConfig(
+            subsystems_file=str(Path(__file__).parent.parent / "subsystems.txt"),
+            categories_file=str(Path(__file__).parent.parent / "categories.txt")
+        )
+        archeologist = Archeologist(
+            archeologist_config,
+            self.config.ollama,
+            self.config.throttle
+        )
+        
+        curator = Curator(
+            output_dir=self.curator_dir,
+            throttle=self.config.throttle
+        )
+        
+        # Stats
+        blocks_processed = 0
+        blocks_reviewed = 0
+        
+        # STREAMING: Excavator yields → Archeologist classifies → Curator writes
+        # No intermediate storage, no memory accumulation
+        logger.info("Starting streaming pipeline: Excavator → Archeologist → Curator")
+        
+        block_stream = excavator.extract_all(manifest)  # Generator
+        classified_stream = archeologist.classify_stream(block_stream)  # Generator
+        
+        # Stream blocks directly to curator
+        for classified_block in classified_stream:
+            blocks_processed += 1
+            
+            if classified_block.needs_review:
+                blocks_reviewed += 1
+            
+            # Write when we switch source files (incremental output)
+            # Write each block directly (curator handles file organization)
+            curator.write_block(classified_block)
+            
+            current_file = classified_block.source_file
+            
+            # Progress logging every 100 blocks
+            if blocks_processed % 100 == 0:
+                logger.info(f"Streamed: {blocks_processed} blocks")
+        
+        self._save_checkpoint("curator")
+        logger.info(f"Streaming complete: {blocks_processed} blocks, {blocks_reviewed} queued for review")
+        
+        # Audit all output files
+        audit_results = {}
+        for output_file in curator.get_output_files():
+            is_valid = curator.audit_file(output_file)
+            audit_results[output_file.name] = is_valid
+        
+        # Stage 5: Archivist (operates on curated files)
+        archivist_result = self.run_archivist()
+        
+        return {
+            "mode": "streaming",
+            "blocks_processed": blocks_processed,
+            "blocks_for_review": blocks_reviewed,
+            **archivist_result
+        }
+
+
+def main():
+    """CLI entry point for DocIndianaBones pipeline."""
+    import argparse
+    
+    parser = argparse.ArgumentParser(
+        description="DocIndianaBones - Document Excavation Pipeline",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+    # Full pipeline
+    python -m src.main /path/to/docs -o ./output
+    
+    # Single stage
+    python -m src.main /path/to/docs --stage compass
+    
+    # Resume from checkpoint
+    python -m src.main /path/to/docs --resume
+    
+    # With custom thresholds
+    python -m src.main /path/to/docs -o ./output \\
+        --dedup-threshold 0.75 \\
+        --relevance-threshold 0.4
+        """
+    )
+    
+    parser.add_argument(
+        "source_dir",
+        type=Path,
+        help="Directory containing source documents"
+    )
+    import os
+    
+    # Respect WORK_PATH environment variable (set by container UI)
+    work_path_env = os.getenv("WORK_PATH")
+    default_output = Path(work_path_env) if work_path_env else Path("docindianabones_output")
+    
+    parser.add_argument(
+        "-o", "--output-dir",
+        type=Path,
+        default=default_output,
+        help="Output directory for all stages"
+    )
+    parser.add_argument(
+        "-s", "--stage",
+        choices=Pipeline.STAGES,
+        help="Run only a specific stage"
+    )
+    parser.add_argument(
+        "--start-from-stage",
+        choices=Pipeline.STAGES,
+        help="Start from this stage and continue to end"
+    )
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume from last checkpoint"
+    )
+    parser.add_argument(
+        "--streaming",
+        action="store_true",
+        help="Use streaming mode (no memory accumulation per DESIGN.md)"
+    )
+    parser.add_argument(
+        "--dedup-threshold",
+        type=float,
+        default=0.72,
+        help="Similarity threshold for deduplication (default: 0.72)"
+    )
+    parser.add_argument(
+        "--relevance-threshold",
+        type=float,
+        default=0.3,
+        help="Minimum relevance score for documents (default: 0.3)"
+    )
+    parser.add_argument(
+        "--throttle-delay",
+        type=float,
+        default=0.1,
+        help="Delay between operations in seconds (default: 0.1)"
+    )
+    parser.add_argument(
+        "--ollama-host",
+        type=str,
+        default="http://ollama-orchestrator:11434",
+        help="Ollama LLM API host (default: http://ollama-orchestrator:11434)"
+    )
+    parser.add_argument(
+        "--ollama-embed-host",
+        type=str,
+        default="http://ollama-embeddings:11437",
+        help="Ollama embeddings API host (default: http://ollama-embeddings:11437)"
+    )
+    parser.add_argument(
+        "-v", "--verbose",
+        action="store_true",
+        help="Enable verbose logging"
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Show what would be done without executing"
+    )
+    
+    args = parser.parse_args()
+    
+    # Create output dir (needed for log file)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Configure logging
+    log_level = logging.DEBUG if args.verbose else logging.INFO
+    logging.basicConfig(
+        level=log_level,
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+        handlers=[
+            logging.StreamHandler(sys.stdout),
+            logging.FileHandler(args.output_dir / "pipeline.log")
+        ] if not args.dry_run else [logging.StreamHandler(sys.stdout)]
+    )
+    
+    # Build config
+    # OllamaConfig: CLI args take precedence over environment variables
+    ollama_config = OllamaConfig(
+        ollama_host=args.ollama_host,
+        embed_host=args.ollama_embed_host
+    )
+    
+    # Initialize from env to capture DIB_EXCLUDE_DIRS and DIB_EXTENSIONS
+    env_config = PipelineConfig.from_env()
+    
+    config = PipelineConfig(
+        ollama=ollama_config,
+        throttle=ThrottleConfig(
+            file_read_delay=args.throttle_delay,
+            api_call_delay=args.throttle_delay
+        ),
+        deduplication=DeduplicationConfig(
+            similarity_threshold=args.dedup_threshold
+        ),
+        compass=CompassConfig(
+            root_dir=args.source_dir,
+            # Preserve env-loaded exclusions and extensions
+            exclude_dirs=env_config.compass.exclude_dirs,
+            extensions=env_config.compass.extensions
+        )
+    )
+    config.output_dir = args.output_dir
+    
+    if args.dry_run:
+        print("=" * 60)
+        print("DRY RUN - Configuration")
+        print("=" * 60)
+        print(f"Source: {args.source_dir}")
+        print(f"Output: {args.output_dir}")
+        print(f"Dedup threshold: {args.dedup_threshold}")
+        print(f"Relevance threshold: {args.relevance_threshold}")
+        print(f"Throttle delay: {args.throttle_delay}s")
+        print(f"Ollama LLM host: {args.ollama_host}")
+        print(f"Ollama Embed host: {args.ollama_embed_host}")
+        if args.stage:
+            print(f"Stage: {args.stage}")
+        if args.resume:
+            print("Mode: Resume from checkpoint")
+        
+        print("\nExclusions:")
+        for exc in config.compass.exclude_dirs:
+            print(f"  - {exc}")
+            
+        print("\nExtensions:")
+        for ext in config.compass.extensions:
+            print(f"  - {ext}")
+            
+        return 0
+    
+    # Create output dir for log file
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Initialize pipeline
+    pipeline = Pipeline(
+        source_dir=args.source_dir,
+        output_dir=args.output_dir,
+        config=config
+    )
+    
+    # Execute
+    try:
+        if args.start_from_stage:
+            # Sequential execution starting from specific stage
+            start_index = Pipeline.STAGES.index(args.start_from_stage)
+            stages_to_run = Pipeline.STAGES[start_index:]
+            logger.info(f"Starting sequential execution from {args.start_from_stage}: {stages_to_run}")
+            
+            results = []
+            for stage in stages_to_run:
+                logger.info(f"Running stage: {stage}")
+                result = pipeline.run_stage(stage)
+                results.append(result)
+                
+        elif args.stage:
+            # Single stage execution
+            results = [pipeline.run_stage(args.stage)]
+        elif args.streaming:
+            result = pipeline.run_streaming()
+            results = [result]
+        else:
+            results = pipeline.run(resume=args.resume)
+        
+        try:
+            print("\n" + "=" * 60)
+            print("PIPELINE COMPLETE")
+            print("=" * 60)
+            for result in results:
+                stage = result.get("stage", "unknown")
+                print(f"\n{stage.upper()}:")
+                for k, v in result.items():
+                    if k != "stage":
+                        print(f"  {k}: {v}")
+        except BrokenPipeError:
+            # Stdout might be closed if managed by runner
+            pass
+        
+        return 0
+        
+    except Exception as e:
+        logger.error(f"Pipeline failed: {e}", exc_info=True)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

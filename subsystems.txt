@@ -1,0 +1,26 @@
+# DocIndianaBones Subsystem Reference
+# 23 Subsystems for Archeologist Classification
+
+# Core Platform (12 subsystems)
+memory
+security
+agent
+technical_architecture
+operations
+state_management
+task
+business_vision
+admin
+polaris
+tools
+
+# Products
+natural_assistant
+discord_assistant
+ai_deception_detection
+ai_voice_video_generation_detection
+ai_interrogator
+rpg_optimizer
+
+# Catch-all
+other

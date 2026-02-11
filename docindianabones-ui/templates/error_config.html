@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration Error - DocIndianaBones</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+        .error-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .error-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #ff6b6b;
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+        .error-message {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            color: #ff9999;
+        }
+        h2 {
+            color: #4ecdc4;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+        .steps {
+            background: rgba(78, 205, 196, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        .step:last-child {
+            margin-bottom: 0;
+        }
+        .step-number {
+            background: #4ecdc4;
+            color: #1a1a2e;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+        .step-content {
+            flex: 1;
+        }
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .step-detail {
+            font-size: 14px;
+            color: #aaa;
+        }
+        code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            color: #ffd93d;
+        }
+        pre {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 16px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            color: #c9d1d9;
+        }
+        .highlight {
+            color: #7ee787;
+        }
+        .comment {
+            color: #8b949e;
+        }
+        .refresh-note {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #888;
+        }
+        .refresh-note a {
+            color: #4ecdc4;
+            text-decoration: none;
+        }
+        .refresh-note a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        <h1>Configuration Required</h1>
+        
+        <div class="error-message">
+            {{ error_message }}
+        </div>
+        
+        <h2>How to Fix This</h2>
+        
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="step-title">Open your compose file</div>
+                    <div class="step-detail">
+                        Edit <code>compose.docindianabones.yml</code> in your editor
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="step-title">Find the volume mount</div>
+                    <div class="step-detail">
+                        Set: <code>export DIB_WORK_PATH=$HOME/.dib_work</code>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="step-title">Change to your actual path</div>
+                    <div class="step-detail">
+                        Replace with your working directory, for example:
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <pre><code><span class="comment"># Before:</span>
+- type: bind
+  source: /your/path/here
+  target: /work
+
+<span class="comment"># After:</span>
+- type: bind
+  source: <span class="highlight">/home/youruser/docindianabones-output</span>
+  target: /work</code></pre>
+        
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <div class="step-title">Restart the container</div>
+                    <div class="step-detail">
+                        Run: <code>export DIB_WORK_PATH=$HOME/.dib_work && docker compose -f compose.docindianabones.yml --profile ui up -d docindianabones-ui</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="refresh-note">
+            After updating compose.yml and restarting, <a href="/">refresh this page</a>
+        </div>
+    </div>
+</body>
+</html>

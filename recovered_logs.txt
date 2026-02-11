@@ -1,0 +1,778 @@
+[2026-01-16 14:33:03 +0000] [1] [INFO] Starting gunicorn 23.0.0
+[2026-01-16 14:33:03 +0000] [1] [INFO] Listening at: http://0.0.0.0:5000 (1)
+[2026-01-16 14:33:03 +0000] [1] [INFO] Using worker: sync
+[2026-01-16 14:33:03 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-01-16 14:33:03 +0000] [8] [INFO] Booting worker with pid: 8
+2026-01-16 14:33:03,201 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:33:03,201 - events - INFO - SSE Manager started
+2026-01-16 14:33:03,201 - app - INFO - Application initialized with WORK_PATH: /work
+2026-01-16 14:33:03,202 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:33:03,202 - events - INFO - SSE Manager started
+2026-01-16 14:33:03,202 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:33:37 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:8)
+[2026-01-16 14:33:37 +0000] [8] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:33:37 +0000] [8] [INFO] Worker exiting (pid: 8)
+[2026-01-16 14:33:37 +0000] [19] [INFO] Booting worker with pid: 19
+2026-01-16 14:33:37,569 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:33:37,570 - events - INFO - SSE Manager started
+2026-01-16 14:33:37,570 - app - INFO - Application initialized with WORK_PATH: /work
+2026-01-16 14:34:07,861 - pipeline_runner - INFO - Force clean requested - purging all state
+2026-01-16 14:34:07,861 - pipeline_runner - INFO - Purging directory: /work/1_compass
+2026-01-16 14:34:07,863 - pipeline_runner - INFO - Purging directory: /work/2_excavator
+2026-01-16 14:34:07,864 - pipeline_runner - INFO - Purging directory: /work/3_archeologist
+2026-01-16 14:34:07,864 - pipeline_runner - INFO - Purging directory: /work/4_curator
+2026-01-16 14:34:07,865 - pipeline_runner - INFO - Purging directory: /work/5_archive
+2026-01-16 14:34:07,866 - pipeline_runner - INFO - Purging directory: /work/queues
+2026-01-16 14:34:07,876 - pipeline_runner - INFO - Loaded 54 excluded directories from config: ['launchSettings.json', 'Swamp_Cleanup/', 'HaiberDyn-Authority/DocIndianaBones/src/', 'appsettings.json', '*.tmp', 'infra-dns/ssm/Logs/', 'node_modules/', 'appsettings.Development.json', 'tasks/definitions/SMALL-*-github-issue.txt', '*.log', '.idea/', '.git', 'weather.json', 'HaiberDyn-Authority/DocIndianaBones/', 'artifacts/', 'HaiberDyn-Authority/GLUE_RESULTS/TOOLS/', 'WordSoup', 'archive/', '*SUMMARY*.md', 'tasks_consolidated/', 'test_memory/', 'WordSoup/', '.git/', 'temp_*', 'HaiberDyn-Authority/GLUE_RESULTS/', '.archive/', 'build/', '*STATUS_REPORT*.md', 'test_env/', 'doesnt_work', '.vscode/', 'venv/', "doesn't_work/", 'dist/', '.coverage/', '.mypy_cache/', 'test_polaris_memory/', "doesn't_work", 'tasks/', '*chat_history*', 'polaris_venv/', '__pycache__/', 'consolidation_output/', 'HaiberDyn-Authority/EXTRACTION_VALIDATION/', '.git-history/', 'doesnt_work/', '.pytest_cache/', 'processing/', 'vscode-samples-reference/', '.venv/', '__pycache__', 'WORKSPACE_DISCOVERY_ANALYSIS/', '*config.json', 'BACKUPS/']
+2026-01-16 14:34:07,878 - pipeline_runner - INFO - Pipeline started with PID 25
+[2026-01-16 14:34:41 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:7)
+[2026-01-16 14:34:41 +0000] [7] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:34:41 +0000] [7] [INFO] Worker exiting (pid: 7)
+[2026-01-16 14:34:41 +0000] [58] [INFO] Booting worker with pid: 58
+2026-01-16 14:34:41,292 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:34:41,292 - events - INFO - SSE Manager started
+2026-01-16 14:34:41,292 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:35:16 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:19)
+[2026-01-16 14:35:16 +0000] [19] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:35:16 +0000] [19] [INFO] Worker exiting (pid: 19)
+[2026-01-16 14:35:16 +0000] [64] [INFO] Booting worker with pid: 64
+2026-01-16 14:35:16,841 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:35:16,841 - events - INFO - SSE Manager started
+2026-01-16 14:35:16,841 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:35:53 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:58)
+[2026-01-16 14:35:53 +0000] [58] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:35:53 +0000] [58] [INFO] Worker exiting (pid: 58)
+[2026-01-16 14:35:53 +0000] [70] [INFO] Booting worker with pid: 70
+2026-01-16 14:35:53,177 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:35:53,178 - events - INFO - SSE Manager started
+2026-01-16 14:35:53,178 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:36:29 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:70)
+[2026-01-16 14:36:29 +0000] [70] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:36:29 +0000] [70] [INFO] Worker exiting (pid: 70)
+[2026-01-16 14:36:29 +0000] [76] [INFO] Booting worker with pid: 76
+2026-01-16 14:36:29,421 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:36:29,421 - events - INFO - SSE Manager started
+2026-01-16 14:36:29,421 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:37:05 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:64)
+[2026-01-16 14:37:05 +0000] [64] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:37:05 +0000] [64] [INFO] Worker exiting (pid: 64)
+[2026-01-16 14:37:05 +0000] [82] [INFO] Booting worker with pid: 82
+2026-01-16 14:37:05,861 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:37:05,861 - events - INFO - SSE Manager started
+2026-01-16 14:37:05,861 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:37:41 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:82)
+[2026-01-16 14:37:41 +0000] [82] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:37:41 +0000] [82] [INFO] Worker exiting (pid: 82)
+[2026-01-16 14:37:41 +0000] [88] [INFO] Booting worker with pid: 88
+2026-01-16 14:37:41,296 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:37:41,296 - events - INFO - SSE Manager started
+2026-01-16 14:37:41,296 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:38:17 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:88)
+[2026-01-16 14:38:17 +0000] [88] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:38:17 +0000] [88] [INFO] Worker exiting (pid: 88)
+[2026-01-16 14:38:17 +0000] [94] [INFO] Booting worker with pid: 94
+2026-01-16 14:38:17,750 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:38:17,750 - events - INFO - SSE Manager started
+2026-01-16 14:38:17,750 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:38:53 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:76)
+[2026-01-16 14:38:53 +0000] [76] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:38:53 +0000] [76] [INFO] Worker exiting (pid: 76)
+[2026-01-16 14:38:53 +0000] [100] [INFO] Booting worker with pid: 100
+2026-01-16 14:38:53,233 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:38:53,233 - events - INFO - SSE Manager started
+2026-01-16 14:38:53,233 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:39:29 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:100)
+[2026-01-16 14:39:29 +0000] [100] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:39:29 +0000] [100] [INFO] Worker exiting (pid: 100)
+[2026-01-16 14:39:29 +0000] [106] [INFO] Booting worker with pid: 106
+2026-01-16 14:39:29,895 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:39:29,895 - events - INFO - SSE Manager started
+2026-01-16 14:39:29,895 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:40:06 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:106)
+[2026-01-16 14:40:06 +0000] [106] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:40:06 +0000] [106] [INFO] Worker exiting (pid: 106)
+[2026-01-16 14:40:06 +0000] [112] [INFO] Booting worker with pid: 112
+2026-01-16 14:40:06,520 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:40:06,521 - events - INFO - SSE Manager started
+2026-01-16 14:40:06,521 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:40:42 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:112)
+[2026-01-16 14:40:42 +0000] [112] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:40:42 +0000] [112] [INFO] Worker exiting (pid: 112)
+[2026-01-16 14:40:42 +0000] [118] [INFO] Booting worker with pid: 118
+2026-01-16 14:40:42,187 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:40:42,188 - events - INFO - SSE Manager started
+2026-01-16 14:40:42,188 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:41:21 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:118)
+[2026-01-16 14:41:21 +0000] [118] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:41:21 +0000] [118] [INFO] Worker exiting (pid: 118)
+[2026-01-16 14:41:21 +0000] [124] [INFO] Booting worker with pid: 124
+2026-01-16 14:41:21,377 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:41:21,377 - events - INFO - SSE Manager started
+2026-01-16 14:41:21,377 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:41:57 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:94)
+[2026-01-16 14:41:57 +0000] [94] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:41:57 +0000] [94] [INFO] Worker exiting (pid: 94)
+[2026-01-16 14:41:57 +0000] [130] [INFO] Booting worker with pid: 130
+2026-01-16 14:41:57,642 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:41:57,643 - events - INFO - SSE Manager started
+2026-01-16 14:41:57,643 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:42:33 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:130)
+[2026-01-16 14:42:33 +0000] [130] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:42:33 +0000] [130] [INFO] Worker exiting (pid: 130)
+[2026-01-16 14:42:33 +0000] [136] [INFO] Booting worker with pid: 136
+2026-01-16 14:42:33,935 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:42:33,935 - events - INFO - SSE Manager started
+2026-01-16 14:42:33,935 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:43:10 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:136)
+[2026-01-16 14:43:10 +0000] [136] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:43:10 +0000] [136] [INFO] Worker exiting (pid: 136)
+[2026-01-16 14:43:10 +0000] [142] [INFO] Booting worker with pid: 142
+2026-01-16 14:43:10,190 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:43:10,190 - events - INFO - SSE Manager started
+2026-01-16 14:43:10,190 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:43:46 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:142)
+[2026-01-16 14:43:46 +0000] [142] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:43:46 +0000] [142] [INFO] Worker exiting (pid: 142)
+[2026-01-16 14:43:46 +0000] [148] [INFO] Booting worker with pid: 148
+2026-01-16 14:43:46,504 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:43:46,505 - events - INFO - SSE Manager started
+2026-01-16 14:43:46,505 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:44:22 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:124)
+[2026-01-16 14:44:22 +0000] [124] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:44:22 +0000] [124] [INFO] Worker exiting (pid: 124)
+[2026-01-16 14:44:22 +0000] [154] [INFO] Booting worker with pid: 154
+2026-01-16 14:44:22,780 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:44:22,780 - events - INFO - SSE Manager started
+2026-01-16 14:44:22,780 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:44:59 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:154)
+[2026-01-16 14:44:59 +0000] [154] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:44:59 +0000] [154] [INFO] Worker exiting (pid: 154)
+[2026-01-16 14:44:59 +0000] [160] [INFO] Booting worker with pid: 160
+2026-01-16 14:44:59,119 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:44:59,119 - events - INFO - SSE Manager started
+2026-01-16 14:44:59,119 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:45:34 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:148)
+[2026-01-16 14:45:34 +0000] [148] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:45:34 +0000] [148] [INFO] Worker exiting (pid: 148)
+[2026-01-16 14:45:34 +0000] [166] [INFO] Booting worker with pid: 166
+2026-01-16 14:45:34,463 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:45:34,464 - events - INFO - SSE Manager started
+2026-01-16 14:45:34,464 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:46:10 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:166)
+[2026-01-16 14:46:10 +0000] [166] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:46:10 +0000] [166] [INFO] Worker exiting (pid: 166)
+[2026-01-16 14:46:10 +0000] [172] [INFO] Booting worker with pid: 172
+2026-01-16 14:46:10,811 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:46:10,811 - events - INFO - SSE Manager started
+2026-01-16 14:46:10,811 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:46:46 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:172)
+[2026-01-16 14:46:46 +0000] [172] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:46:46 +0000] [172] [INFO] Worker exiting (pid: 172)
+[2026-01-16 14:46:46 +0000] [178] [INFO] Booting worker with pid: 178
+2026-01-16 14:46:46,123 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:46:46,124 - events - INFO - SSE Manager started
+2026-01-16 14:46:46,124 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:47:22 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:178)
+[2026-01-16 14:47:22 +0000] [178] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:47:22 +0000] [178] [INFO] Worker exiting (pid: 178)
+[2026-01-16 14:47:22 +0000] [184] [INFO] Booting worker with pid: 184
+2026-01-16 14:47:22,475 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:47:22,476 - events - INFO - SSE Manager started
+2026-01-16 14:47:22,476 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:47:58 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:184)
+[2026-01-16 14:47:58 +0000] [184] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:47:58 +0000] [184] [INFO] Worker exiting (pid: 184)
+[2026-01-16 14:47:58 +0000] [190] [INFO] Booting worker with pid: 190
+2026-01-16 14:47:58,594 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:47:58,595 - events - INFO - SSE Manager started
+2026-01-16 14:47:58,595 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:48:33 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:190)
+[2026-01-16 14:48:33 +0000] [190] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:48:33 +0000] [190] [INFO] Worker exiting (pid: 190)
+[2026-01-16 14:48:33 +0000] [196] [INFO] Booting worker with pid: 196
+2026-01-16 14:48:33,612 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:48:33,612 - events - INFO - SSE Manager started
+2026-01-16 14:48:33,612 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:49:09 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:160)
+[2026-01-16 14:49:09 +0000] [160] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:49:09 +0000] [160] [INFO] Worker exiting (pid: 160)
+[2026-01-16 14:49:09 +0000] [202] [INFO] Booting worker with pid: 202
+2026-01-16 14:49:09,371 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:49:09,371 - events - INFO - SSE Manager started
+2026-01-16 14:49:09,371 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:49:44 +0000] [1] [CRITICAL] WORKER TIMEOUT (pid:202)
+[2026-01-16 14:49:44 +0000] [202] [ERROR] Error handling request /api/events
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 134, in handle
+    self.handle_request(listener, req, client, addr)
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/sync.py", line 182, in handle_request
+    for item in respiter:
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wsgi.py", line 256, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/werkzeug/wrappers/response.py", line 32, in _iter_encoded
+    for item in iterable:
+  File "/app/events.py", line 158, in create_stream
+    event = client_queue.get(timeout=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/queue.py", line 180, in get
+    self.not_empty.wait(remaining)
+  File "/usr/local/lib/python3.11/threading.py", line 331, in wait
+    gotit = waiter.acquire(True, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/gunicorn/workers/base.py", line 204, in handle_abort
+    sys.exit(1)
+SystemExit: 1
+[2026-01-16 14:49:44 +0000] [202] [INFO] Worker exiting (pid: 202)
+[2026-01-16 14:49:44 +0000] [208] [INFO] Booting worker with pid: 208
+2026-01-16 14:49:44,859 - file_watchers - INFO - File watcher started for /work
+2026-01-16 14:49:44,860 - events - INFO - SSE Manager started
+2026-01-16 14:49:44,860 - app - INFO - Application initialized with WORK_PATH: /work
+[2026-01-16 14:50:14 +0000] [1] [INFO] Handling signal: term
+[2026-01-16 14:50:14 +0000] [196] [INFO] Worker exiting (pid: 196)

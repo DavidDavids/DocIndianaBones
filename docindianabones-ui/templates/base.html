@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DocIndianaBones{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🏺 Doc<span>Indiana</span>Bones</h1>
+            <p>{% block subtitle %}Document Excavation Pipeline{% endblock %}</p>
+        </header>
+
+        <nav class="nav">
+            <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' else '' }}">
+                📊 Dashboard
+            </a>
+            <a href="{{ url_for('setup_source') }}" class="{{ 'active' if 'setup' in request.endpoint else '' }}">
+                ⚙️ Setup
+            </a>
+            <a href="{{ url_for('queue_list', queue_type='classification') }}"
+                class="{{ 'active' if 'queue' in request.endpoint else '' }}">
+                📋 Review Queues
+            </a>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+        <footer>
+            DocIndianaBones &bull; <span id="work-path">{{ config_manager.work_path if config_manager else 'Not
+                configured' }}</span>
+            &bull; v{{ version }} (Build {{ build_number }})
+        </footer>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

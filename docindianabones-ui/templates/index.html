@@ -1,0 +1,540 @@
+<!--
+PROPRIETARY AND CONFIDENTIAL
+Copyright © 2025 HaiberDyn. All rights reserved.
+-->
+{% extends "base.html" %}
+
+{% block title %}Dashboard - DocIndianaBones (Build 43-SYNC-CHECK){% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        text-align: center;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .hero h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .hero .subtitle {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+    }
+
+    .status-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .status-indicator {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .status-indicator.idle {
+        background: var(--secondary);
+    }
+
+    .status-indicator.running {
+        background: var(--accent);
+        animation: pulse 2s infinite;
+    }
+
+    .status-indicator.paused {
+        background: var(--warning);
+    }
+
+    .status-indicator.error {
+        background: var(--danger);
+    }
+
+    .status-indicator.complete {
+        background: var(--success);
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.7;
+        }
+    }
+
+    .status-content {
+        flex: 1;
+    }
+
+    .status-content h2 {
+        margin: 0 0 0.25rem 0;
+        font-size: 1.25rem;
+    }
+
+    .status-content p {
+        margin: 0;
+        color: var(--text-muted);
+    }
+
+    .pipeline-controls {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .progress-section {
+        margin-top: 1rem;
+    }
+
+    .progress-bar {
+        height: 8px;
+        background: var(--bg-dark);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .progress-bar .fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    .progress-text {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-top: 0.5rem;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .queue-card {
+        padding: 1.5rem;
+    }
+
+    .queue-card h3 {
+        margin: 0 0 1rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .queue-card .count {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+
+    .queue-card .label {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+    }
+
+    .queue-card .btn {
+        margin-top: 1rem;
+        width: 100%;
+    }
+
+    .stage-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .stage-list li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .stage-list li:last-child {
+        border-bottom: none;
+    }
+
+    .stage-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+    }
+
+    .stage-icon.pending {
+        background: var(--secondary);
+        color: var(--text-muted);
+    }
+
+    .stage-icon.running {
+        background: var(--accent);
+        color: white;
+    }
+
+    .stage-icon.complete {
+        background: var(--success);
+        color: white;
+    }
+
+    .stage-icon.error {
+        background: var(--danger);
+        color: white;
+    }
+
+    .stage-name {
+        flex: 1;
+    }
+
+    .stage-count {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+
+    .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .quick-action {
+        flex: 1;
+        min-width: 200px;
+        padding: 1.5rem;
+        text-align: center;
+        text-decoration: none;
+        color: var(--text);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .quick-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Blocking state indicators */
+    .blocking-banner {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        border: 2px solid #991b1b;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        animation: pulse-blocking 2s infinite;
+    }
+
+    @keyframes pulse-blocking {
+
+        0%,
+        100% {
+            box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+        }
+
+        50% {
+            box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+        }
+    }
+
+    .blocking-banner-icon {
+        font-size: 2rem;
+        flex-shrink: 0;
+    }
+
+    .blocking-banner-content h3 {
+        margin: 0 0 0.5rem 0;
+        color: white;
+        font-size: 1.1rem;
+    }
+
+    .blocking-banner-content p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.9rem;
+    }
+
+    .blocking-banner-content .queue-list {
+        margin: 0.5rem 0 0 0;
+        padding-left: 1.5rem;
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    .queue-card.blocking {
+        border: 2px solid var(--danger);
+        background: rgba(239, 68, 68, 0.05);
+    }
+
+    .queue-card.blocking h3 {
+        color: var(--danger);
+    }
+
+    .queue-card.blocking .count {
+        color: var(--danger);
+        animation: pulse 1s infinite;
+    }
+
+    .queue-card.has-items {
+        border-left: 4px solid var(--warning);
+    }
+
+    .quick-action .icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>🏛️ DocIndianaBones</h1>
+    <p class="subtitle">Knowledge Archaeology Pipeline</p>
+</div>
+
+<!-- Blocking Banner (shown when pipeline is paused for review) -->
+{% if pipeline_status == 'paused_for_review' or (queue_counts and (queue_counts.dedup > 0 or queue_counts.contradiction
+> 0)) %}
+<div class="card blocking-banner">
+    <div class="blocking-banner-icon">⚠️</div>
+    <div class="blocking-banner-content">
+        <h3>🛑 Pipeline Paused for Review</h3>
+        <p>Please resolve the following queues before continuing:</p>
+        <ul class="queue-list">
+            {% if queue_counts.dedup > 0 %}
+            <li>🔍 <strong>Dedup Queue</strong>: {{ queue_counts.dedup }} item{{ "s" if queue_counts.dedup != 1 else ""
+                }} pending composition</li>
+            {% endif %}
+            {% if queue_counts.contradiction > 0 %}
+            <li>⚡ <strong>Contradiction Queue</strong>: {{ queue_counts.contradiction }} item{{ "s" if
+                queue_counts.contradiction != 1 else "" }} pending resolution</li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<!-- Pipeline Status -->
+<div class="card status-card">
+    <div class="status-indicator {{ pipeline_status }}" id="status-indicator">
+        {% if pipeline_status == 'idle' %}⏸{% endif %}
+        {% if pipeline_status == 'running' %}▶{% endif %}
+        {% if pipeline_status == 'paused' %}⏯{% endif %}
+        {% if pipeline_status == 'paused_for_review' %}⏯{% endif %}
+        {% if pipeline_status == 'complete' %}✓{% endif %}
+        {% if pipeline_status == 'error' %}!{% endif %}
+    </div>
+    <div class="status-content">
+        <h2 id="status-text">
+            {% if pipeline_status == 'paused_for_review' %}
+            Pipeline Paused for Review
+            {% else %}
+            Pipeline {{ pipeline_status|capitalize }}
+            {% endif %}
+            {% if pipeline_status == 'running' %}
+            <span class="spinner"></span>
+            {% endif %}
+        </h2>
+        <p id="status-detail"></p>
+
+        {% if pipeline_status == 'running' %}
+        <div class="current-activity">
+            <div id="current-file">Processing files...</div>
+            <div id="last-activity" style="font-size: 0.9em; color: #888; margin-top: 0.5rem;"></div>
+        </div>
+        <div class="progress-section">
+            <div class="progress-bar">
+                <div class="fill" id="progress-fill" style="width: {{ progress_percent or 0 }}%"></div>
+            </div>
+            <div class="progress-text">
+                <span id="progress-current">{{ files_processed or 0 }} files processed</span>
+                <span id="progress-percent">{{ progress_percent or 0 }}%</span>
+            </div>
+        </div>
+        {% elif pipeline_status == 'idle' %}
+        <p>Ready to process documents</p>
+        {% elif pipeline_status == 'paused_for_review' %}
+        <p>Pipeline is paused waiting for queue resolution. Review and resolve queues above to resume.</p>
+        {% elif pipeline_status == 'paused' %}
+        <p>Pipeline paused. Click Resume to continue.</p>
+        {% elif pipeline_status == 'completed' %}
+        <p>Pipeline completed successfully.</p>
+        {% elif pipeline_status == 'error' %}
+        <p id="error-message">An error occurred during processing.</p>
+        {% endif %}
+    </div>
+    <div class="pipeline-controls">
+        {% if pipeline_status == 'idle' or pipeline_status == 'completed' %}
+        <form action="/pipeline/start" method="POST"
+            style="display:inline; display:flex; align-items:center; gap:1rem;">
+            <div
+                style="display:flex; align-items:center; gap:0.5rem; border:1px solid #333; padding:0.5rem; border-radius:4px; background:rgba(0,0,0,0.2);">
+                <input type="checkbox" id="force_clean" name="force_clean" value="true"
+                    style="width:1.2rem; height:1.2rem;">
+                <label for="force_clean" style="margin:0; cursor:pointer; color:#ff6b6b; font-weight:bold;">Force Clean
+                    (Purge All Data)</label>
+            </div>
+            <button type="submit" class="btn btn-primary">▶ Start</button>
+        </form>
+        {% elif pipeline_status == 'running' %}
+        <form action="/pipeline/pause" method="POST" style="display:inline">
+            <button type="submit" class="btn btn-warning">⏸ Pause</button>
+        </form>
+        <form action="/pipeline/stop" method="POST" style="display:inline">
+            <button type="submit" class="btn btn-danger">⏹ Stop</button>
+        </form>
+        {% elif pipeline_status == 'paused' or pipeline_status == 'paused_for_review' %}
+        <form action="/pipeline/resume" method="POST" style="display:inline">
+            <button type="submit" class="btn btn-primary">▶ Resume</button>
+        </form>
+        <form action="/pipeline/stop" method="POST" style="display:inline">
+            <button type="submit" class="btn btn-danger">⏹ Stop</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Pipeline Logs -->
+<div class="card" style="margin-top: 2rem;">
+    <h3>📜 Pipeline Logs</h3>
+    <div id="pipeline-logs"
+        style="background: #0f0f0f; border: 1px solid #333; border-radius: 4px; padding: 1rem; max-height: 300px; overflow-y: auto; font-family: monospace; font-size: 0.85em; color: #0f0;">
+        <div style="color: #888;">Logs will appear here...</div>
+    </div>
+    <div style="margin-top: 0.5rem; font-size: 0.85em; color: #888;">
+        Process: <span id="process-status">checking...</span>
+    </div>
+</div>
+
+<!-- Review Queues -->
+<div class="grid-2" style="margin-top: 2rem;">
+    <div class="card queue-card">
+        <h3>📋 Manifest Review</h3>
+        <div class="count queue-count" id="manifest-pending" data-queue="manifest">{{ manifest_pending or 0 }}</div>
+        <div class="label">files pending approval</div>
+        {% if manifest_pending and manifest_pending > 0 %}
+        <a href="/review/manifest" class="btn btn-primary">Review Now</a>
+        {% else %}
+        <a href="/review/manifest" class="btn btn-secondary" style="opacity: 0.5;">No Pending Files</a>
+        {% endif %}
+    </div>
+
+    <div class="card queue-card">
+        <h3>📋 Classification Review</h3>
+        <div class="count queue-count" id="classification-count" data-queue="classification">{{
+            queue_counts.classification or 0 }}</div>
+        <div class="label">items pending review</div>
+        <a href="/queue/classification" class="btn btn-secondary">Review Now</a>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-top: 1rem;">
+    <div class="card queue-card {% if queue_counts.dedup > 0 %}blocking{% endif %}" id="dedup-card">
+        <h3>🔍 Dedup Review</h3>
+        <div class="count queue-count" id="dedup-count" data-queue="dedup">{{ queue_counts.dedup or 0 }}</div>
+        <div class="label">potential duplicates{% if queue_counts.dedup > 0 %} <strong style="color: var(--danger);">-
+                BLOCKING PIPELINE</strong>{% endif %}</div>
+        <a href="/queue/dedup" class="btn {% if queue_counts.dedup > 0 %}btn-danger{% else %}btn-secondary{% endif %}">
+            {% if queue_counts.dedup > 0 %}
+            ⚠️ RESOLVE NOW
+            {% else %}
+            Review Now
+            {% endif %}
+        </a>
+    </div>
+
+    <div class="card queue-card {% if queue_counts.contradiction > 0 %}blocking{% endif %}" id="contradiction-card">
+        <h3>⚡ Contradiction Review</h3>
+        <div class="count queue-count" id="contradiction-count" data-queue="contradiction">{{ queue_counts.contradiction
+            or 0 }}</div>
+        <div class="label">contradictions found{% if queue_counts.contradiction > 0 %} <strong
+                style="color: var(--danger);">- BLOCKING PIPELINE</strong>{% endif %}</div>
+        <a href="/queue/contradiction"
+            class="btn {% if queue_counts.contradiction > 0 %}btn-danger{% else %}btn-secondary{% endif %}">
+            {% if queue_counts.contradiction > 0 %}
+            ⚠️ RESOLVE NOW
+            {% else %}
+            Review Now
+            {% endif %}
+        </a>
+    </div>
+</div>
+
+<!-- Pipeline Stages -->
+<div class="card" style="margin-top: 1.5rem; padding: 1.5rem;">
+    <h3>Pipeline Stages</h3>
+    <ul class="stage-list">
+        <li>
+            <span class="stage-icon {{ stages.compass or 'pending' }}">1</span>
+            <span class="stage-name">Compass (Discovery)</span>
+            <span class="stage-count" id="stage-compass">{{ stage_counts.compass or '-' }}</span>
+        </li>
+        <li>
+            <span class="stage-icon {{ stages.excavator or 'pending' }}">2</span>
+            <span class="stage-name">Excavator (Extraction)</span>
+            <span class="stage-count" id="stage-excavator">{{ stage_counts.excavator or '-' }}</span>
+        </li>
+        <li>
+            <span class="stage-icon {{ stages.archeologist or 'pending' }}">3</span>
+            <span class="stage-name">Archeologist (Classification)</span>
+            <span class="stage-count" id="stage-archeologist">{{ stage_counts.archeologist or '-' }}</span>
+        </li>
+        <li>
+            <span class="stage-icon {{ stages.curator or 'pending' }}">4</span>
+            <span class="stage-name">Curator (Writing)</span>
+            <span class="stage-count" id="stage-curator">{{ stage_counts.curator or '-' }}</span>
+        </li>
+        <li>
+            <span class="stage-icon {{ stages.archivist or 'pending' }}">5</span>
+            <span class="stage-name">Archivist (Dedup)</span>
+            <span class="stage-count" id="stage-archivist">{{ stage_counts.archivist or '-' }}</span>
+        </li>
+    </ul>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+    <a href="/setup/source" class="card quick-action">
+        <div class="icon">⚙️</div>
+        <div>Configure Pipeline</div>
+    </a>
+    <a href="/preview" class="card quick-action">
+        <div class="icon">👁️</div>
+        <div>Preview Files</div>
+    </a>
+    <a href="/logs" class="card quick-action">
+        <div class="icon">📜</div>
+        <div>View Logs</div>
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

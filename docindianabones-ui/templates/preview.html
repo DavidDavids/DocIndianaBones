@@ -1,0 +1,247 @@
+<!--
+PROPRIETARY AND CONFIDENTIAL
+Copyright © 2025 HaiberDyn. All rights reserved.
+-->
+{% extends "base.html" %}
+
+{% block title %}Preview Files - DocIndianaBones{% endblock %}
+
+{% block extra_css %}
+<style>
+    .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .preview-header h1 {
+        margin: 0;
+    }
+    
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .summary-item {
+        text-align: center;
+        padding: 1.25rem;
+    }
+    
+    .summary-item .value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--accent);
+    }
+    
+    .summary-item .label {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+    
+    .file-tree {
+        padding: 1.5rem;
+    }
+    
+    .file-tree h3 {
+        margin-bottom: 1rem;
+    }
+    
+    .tree-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.875rem;
+    }
+    
+    .tree-list li {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .tree-list li:last-child {
+        border-bottom: none;
+    }
+    
+    .tree-list .icon {
+        width: 20px;
+        text-align: center;
+    }
+    
+    .tree-list .path {
+        flex: 1;
+        word-break: break-all;
+    }
+    
+    .tree-list .size {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+    
+    .tree-list .excluded {
+        color: var(--text-muted);
+        text-decoration: line-through;
+        opacity: 0.6;
+    }
+    
+    .extension-breakdown {
+        margin-top: 2rem;
+        padding: 1.5rem;
+    }
+    
+    .extension-breakdown h3 {
+        margin-bottom: 1rem;
+    }
+    
+    .ext-bar {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+    }
+    
+    .ext-label {
+        width: 80px;
+        font-family: monospace;
+    }
+    
+    .ext-progress {
+        flex: 1;
+        height: 20px;
+        background: var(--bg-dark);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .ext-progress .fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 4px;
+    }
+    
+    .ext-count {
+        width: 60px;
+        text-align: right;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+    }
+    
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+    }
+    
+    .pagination .btn {
+        padding: 0.5rem 1rem;
+    }
+    
+    .pagination .current {
+        padding: 0.5rem 1rem;
+        background: var(--bg-dark);
+        border-radius: 4px;
+    }
+    
+    .no-files {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-muted);
+    }
+    
+    .no-files .icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="preview-header">
+    <h1>📂 File Preview</h1>
+    <a href="/setup/source" class="btn btn-secondary">⚙️ Edit Settings</a>
+</div>
+
+{% if total_files > 0 %}
+<!-- Summary -->
+<div class="summary-grid">
+    <div class="card summary-item">
+        <div class="value">{{ total_files }}</div>
+        <div class="label">Total Files</div>
+    </div>
+    <div class="card summary-item">
+        <div class="value">{{ total_size_human }}</div>
+        <div class="label">Total Size</div>
+    </div>
+    <div class="card summary-item">
+        <div class="value">{{ extension_count }}</div>
+        <div class="label">File Types</div>
+    </div>
+    <div class="card summary-item">
+        <div class="value">{{ estimated_time }}</div>
+        <div class="label">Est. Time</div>
+    </div>
+</div>
+
+<!-- Extension Breakdown -->
+<div class="card extension-breakdown">
+    <h3>Files by Extension</h3>
+    {% for ext, count in extensions.items() %}
+    <div class="ext-bar">
+        <span class="ext-label">{{ ext }}</span>
+        <div class="ext-progress">
+            <div class="fill" style="width: {{ (count / total_files * 100)|round(1) }}%"></div>
+        </div>
+        <span class="ext-count">{{ count }}</span>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- File List -->
+<div class="card file-tree">
+    <h3>Files to Process ({{ page_start }}-{{ page_end }} of {{ total_files }})</h3>
+    <ul class="tree-list">
+        {% for file in files %}
+        <li>
+            <span class="icon">📄</span>
+            <span class="path">{{ file.path }}</span>
+            <span class="size">{{ file.size_human }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+        <a href="?page={{ page - 1 }}" class="btn btn-secondary">← Previous</a>
+        {% endif %}
+        
+        <span class="current">Page {{ page }} of {{ total_pages }}</span>
+        
+        {% if page < total_pages %}
+        <a href="?page={{ page + 1 }}" class="btn btn-secondary">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% else %}
+<!-- No files found -->
+<div class="card no-files">
+    <div class="icon">🔍</div>
+    <h2>No Files Found</h2>
+    <p>No files match your current settings.</p>
+    <p style="margin-top: 1rem;">
+        <a href="/setup/source" class="btn btn-primary">Configure Source Path</a>
+    </p>
+</div>
+{% endif %}
+{% endblock %}

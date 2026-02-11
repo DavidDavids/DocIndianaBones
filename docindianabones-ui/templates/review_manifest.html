@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Manifest - DocIndianaBones</title>
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-code: #0f0f1a;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --text: #eee;
+            --text-muted: #888;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #ef4444;
+            --border: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .progress {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            transition: width 0.3s ease;
+        }
+
+        .file-info {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-item .value {
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .info-item .confidence {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            background: rgba(249, 191, 36, 0.2);
+            color: var(--warning);
+        }
+
+        .content-viewer {
+            background: var(--bg-card);
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 600px;
+        }
+
+        .content-viewer-header {
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .content-viewer-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: #000;
+        }
+
+        .btn-approve:hover {
+            background: #65dd96;
+            transform: translateY(-2px);
+        }
+
+        .btn-discard {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-discard:hover {
+            background: #f87171;
+            transform: translateY(-2px);
+        }
+
+        .btn-approve-remaining {
+            background: var(--warning);
+            color: #000;
+        }
+
+        .btn-approve-remaining:hover {
+            background: #fcd34d;
+            transform: translateY(-2px);
+        }
+
+        .btn-begin-process {
+            background: var(--success);
+            color: #000;
+            font-size: 1.1rem;
+            padding: 1rem 2rem;
+        }
+
+        .btn-begin-process:hover:not(:disabled) {
+            background: #65dd96;
+            transform: translateY(-2px);
+        }
+
+        .btn-begin-process:disabled {
+            background: rgba(74, 222, 128, 0.3);
+            color: rgba(0, 0, 0, 0.5);
+            cursor: not-allowed;
+        }
+
+        .btn-cancel {
+            background: var(--text-muted);
+            color: #000;
+        }
+
+        .btn-cancel:hover {
+            background: #aaa;
+            transform: translateY(-2px);
+        }
+
+        form {
+            display: contents;
+        }
+
+        .instruction {
+            background: rgba(251, 191, 36, 0.1);
+            border-left: 3px solid var(--warning);
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            color: var(--warning);
+        }
+
+        .summary {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: var(--text-muted);
+        }
+
+        .summary-value {
+            font-weight: 600;
+        }
+
+        input[type="hidden"] {
+            display: none;
+        }
+
+        .completion-summary {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--success);
+        }
+
+        .completion-summary h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--success);
+        }
+
+        .completion-summary .message {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .completion-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .completion-stats .stat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .completion-stats .stat .number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+
+        .completion-stats .stat .label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        {% if show_completion_summary %}
+        <!-- COMPLETION SUMMARY VIEW -->
+        <header>
+            <div>
+                <h1>📋 Manifest Review Complete</h1>
+                <p class="progress">All files reviewed - ready to proceed</p>
+            </div>
+        </header>
+
+        <div class="completion-summary">
+            <h2>{{ summary_message }}</h2>
+
+            <div class="completion-stats">
+                <div class="stat">
+                    <div class="number">{{ manifest_data.approved_files }}</div>
+                    <div class="label">Files Approved</div>
+                </div>
+                <div class="stat">
+                    <div class="number">{{ manifest_data.excluded_files }}</div>
+                    <div class="label">Files Excluded</div>
+                </div>
+                <div class="stat">
+                    <div class="number">{{ manifest_data.total_files }}</div>
+                    <div class="label">Total Files</div>
+                </div>
+            </div>
+
+            {% if can_begin_process %}
+            <div class="instruction">
+                ✅ All files reviewed and at least one approved.
+                Click <strong>Begin Process</strong> to lock the manifest and start the Excavator phase.
+            </div>
+
+            <form method="POST" action="{{ url_for('begin_manifest_process') }}">
+                <div class="action-buttons">
+                    <button type="submit" class="btn-begin-process">
+                        🚀 Begin Process
+                    </button>
+                    <button type="button" class="btn-cancel" onclick="window.history.back();">
+                        ← Go Back (Fix Decision)
+                    </button>
+                </div>
+            </form>
+            {% else %}
+            <div class="instruction"
+                style="background: rgba(239, 68, 68, 0.1); border-left-color: var(--danger); color: var(--danger);">
+                ❌ Review complete but no files approved. Pipeline cannot proceed.
+            </div>
+
+            <form method="POST" action="{{ url_for('review_manifest') }}">
+                <div class="action-buttons">
+                    <button type="submit" class="btn-cancel">
+                        ← Go Back (Review Again)
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+        {% else %}
+        <!-- FILE REVIEW VIEW -->
+        <header>
+            <div>
+                <h1>📋 Manifest Review</h1>
+                <p class="progress">Reviewing lowest confidence files first</p>
+            </div>
+            <div class="progress">
+                {% if pending_count %}
+                File {{ manifest_data.approved_files + manifest_data.excluded_files + 1 }} of {{
+                manifest_data.total_files }}
+                ({{ pending_count }} pending)
+                {% endif %}
+            </div>
+        </header>
+
+        {% if current_file %}
+        <!-- Progress Bar -->
+        {% set total_files = manifest_data.total_files if manifest_data.total_files > 0 else 1 %}
+        {% set progress_percent = ((manifest_data.approved_files + manifest_data.excluded_files) / total_files * 100) |
+        int %}
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ progress_percent }}%;"></div>
+        </div>
+
+        <div class="instruction">
+            💡 Review files sorted by lowest confidence score first (most uncertain).
+            For each file: decide to <strong>Keep</strong> (include in pipeline) or <strong>Discard</strong> (exclude
+            from processing).
+            When confident about remaining files, click <strong>Approve All Remaining</strong>.
+        </div>
+
+        <div class="file-info">
+            <div class="info-item">
+                <label>File Name</label>
+                <div class="value">{{ current_file.filename }}</div>
+            </div>
+            <div class="info-item">
+                <label>Full Path</label>
+                <div class="value" style="font-size: 0.75rem;">{{ current_file.path }}</div>
+            </div>
+            <div class="info-item">
+                <label>Confidence Score</label>
+                <div class="value">
+                    <span class="confidence">{{ "%.1f%%" % (current_file.confidence_score * 100) }}</span>
+                </div>
+            </div>
+            <div class="info-item">
+                <label>File Size</label>
+                <div class="value">{{ current_file.size }} bytes</div>
+            </div>
+        </div>
+
+        <div class="content-viewer">
+            <div class="content-viewer-header">File Content Preview (first 5000 characters)</div>
+            <div class="content-viewer-body">{{ content }}</div>
+        </div>
+
+        <form id="review-form" method="POST" action="{{ url_for('manifest_action', action='keep') }}">
+            <input type="hidden" name="file_path" value="{{ current_file.path }}">
+
+            <div class="action-buttons">
+                <button type="submit" formaction="{{ url_for('manifest_action', action='keep') }}" class="btn-approve">
+                    ✓ Keep This File
+                </button>
+                <button type="submit" formaction="{{ url_for('manifest_action', action='discard') }}"
+                    class="btn-discard">
+                    ✗ Discard This File
+                </button>
+                <button type="submit" formaction="{{ url_for('manifest_action', action='remaining') }}"
+                    class="btn-approve-remaining">
+                    → Approve All Remaining
+                </button>
+                <button type="submit" formaction="{{ url_for('manifest_action', action='cancel') }}" class="btn-cancel">
+                    ⟲ Cancel Review
+                </button>
+            </div>
+        </form>
+        {% endif %}
+
+        <!-- FILTERS (Hide irrelevant files) -->
+        <style>
+            .filter-tag {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                background: rgba(30, 215, 96, 0.1);
+                color: var(--success);
+                padding: 0.4rem 0.8rem;
+                border-radius: 99px;
+                font-size: 0.9rem;
+                border: 1px solid rgba(30, 215, 96, 0.3);
+            }
+
+            .filter-tag .remove-btn {
+                background: transparent;
+                border: none;
+                color: var(--success);
+                cursor: pointer;
+                font-weight: bold;
+                padding: 0 0.2rem;
+                opacity: 0.7;
+            }
+
+            .filter-tag .remove-btn:hover {
+                opacity: 1;
+            }
+        </style>
+
+        <div class="bulk-actions card"
+            style="margin-bottom: 1.5rem; background: var(--bg-card); border-radius: 8px; padding: 1.5rem; border: 1px solid var(--border);">
+            <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                🔽 Active Filters <span
+                    style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">(Temporarily hide matching
+                    files)</span>
+            </h3>
+
+            <!-- Active Filters List -->
+            <div id="active-filters" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                {% if manifest_data.review_filters %}
+                {% for filter in manifest_data.review_filters %}
+                <span class="filter-tag">
+                    {{ filter }}
+                    <button type="button" class="remove-btn" onclick="removeFilter('{{ filter }}')">×</button>
+                </span>
+                {% endfor %}
+                {% else %}
+                <div style="font-size: 0.9rem; color: var(--text-muted); font-style: italic;">No active filters. All
+                    pending files are visible.</div>
+                {% endif %}
+            </div>
+
+            <!-- Add Filter Input -->
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <input type="text" id="filter-pattern" class="form-control"
+                    placeholder="Filter Pattern (e.g. *.log, temp/)"
+                    style="flex: 1; min-width: 200px; padding: 0.5rem; border-radius: 4px; border: 1px solid #333; background: rgba(255,255,255,0.05); color: #fff;">
+                <button type="button" onclick="previewFilter()"
+                    style="background: var(--text-muted); color: #fff; padding: 0.5rem 1rem;">
+                    Preview Matches
+                </button>
+            </div>
+
+            <!-- Pre-Add Preview -->
+            <div id="filter-preview"
+                style="display:none; margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 4px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <strong id="preview-count" style="font-size: 1.1rem;"></strong>
+                    <button type="button" onclick="closePreview()"
+                        style="background: transparent; color: #aaa; padding: 0;">&times;</button>
+                </div>
+                <ul id="preview-samples"
+                    style="font-size: 0.85rem; color: #bbb; margin-bottom: 1rem; padding-left: 1.2rem;"></ul>
+
+                <div style="margin-bottom: 1rem;">
+                    <label
+                        style="display: flex; align-items: center; gap: 0.5rem; color: #ccc; cursor: pointer; font-size: 0.9rem;">
+                        <input type="checkbox" id="add-to-exclusions">
+                        <span>Also add to Permanent Exclusions (Config)</span>
+                    </label>
+                </div>
+
+                <button type="button" onclick="confirmAddFilter()"
+                    style="background: var(--success); width: 100%; color: #000; font-weight: bold;">
+                    + Confirm Add Filter
+                </button>
+            </div>
+        </div>
+
+        <script>
+            function previewFilter() {
+                const pattern = document.getElementById('filter-pattern').value.trim();
+                if (!pattern) return;
+
+                // Reuse the existing bulk preview endpoint (same logic: match pattern against pending files)
+                fetch('/api/bulk-exclude-preview', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pattern: pattern })
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        const preview = document.getElementById('filter-preview');
+                        const countFn = document.getElementById('preview-count');
+                        const samples = document.getElementById('preview-samples');
+
+                        if (data.count === 0) {
+                            countFn.textContent = "No pending files match this pattern.";
+                            samples.innerHTML = "";
+                        } else {
+                            countFn.textContent = `Found ${data.count} matching pending files`;
+                            samples.innerHTML = data.samples.map(p => `<li>${p}</li>`).join('') + (data.count > 5 ? '<li>...and more</li>' : '');
+                        }
+                        preview.style.display = 'block';
+                    });
+            }
+
+            function closePreview() {
+                document.getElementById('filter-preview').style.display = 'none';
+            }
+
+            function confirmAddFilter() {
+                const pattern = document.getElementById('filter-pattern').value.trim();
+                const addToExclusions = document.getElementById('add-to-exclusions').checked;
+                if (!pattern) return;
+
+                fetch('/api/filters/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        pattern: pattern,
+                        add_to_exclusions: addToExclusions
+                    })
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.reload();
+                        } else {
+                            alert("Error adding filter: " + (data.error || "Unknown"));
+                        }
+                    });
+            }
+
+            function removeFilter(pattern) {
+                if (!confirm(`Remove filter "${pattern}"?`)) return;
+                fetch('/api/filters/remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pattern: pattern })
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.reload();
+                        } else {
+                            alert("Error removing filter: " + (data.error || "Unknown"));
+                        }
+                    });
+            }
+        </script>
+
+
+
+        <div class="summary">
+            <div class="summary-row">
+                <span class="summary-label">Total Files in Manifest</span>
+                <span class="summary-value">{{ manifest_data.total_files }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Visible Pending (Actionable)</span>
+                <span class="summary-value" style="color: var(--warning);">{{ pending_count|default(0) }}</span>
+            </div>
+            {% if filtered_count %}
+            <div class="summary-row">
+                <span class="summary-label">Filtered (Hidden)</span>
+                <span class="summary-value" style="color: #888;">{{ filtered_count }}</span>
+            </div>
+            {% endif %}
+            <div class="summary-row">
+                <span class="summary-label">Files Approved</span>
+                <span class="summary-value" style="color: var(--success);">{{ manifest_data.approved_files }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Files Excluded</span>
+                <span class="summary-value" style="color: var(--danger);">{{ manifest_data.excluded_files }}</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <footer
+            style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); color: #888; font-size: 0.85rem; text-align: center;">
+            DocIndianaBones &bull; <span id="work-path">{{ config_manager.work_path if config_manager else '/work'
+                }}</span>
+            &bull; v{{ version }} (Build {{ build_number }})
+        </footer>
+    </div>
+
+    <script>
+        // Disable submit buttons during processing
+        document.getElementById('review-form')?.addEventListener('submit', function (e) {
+            const buttons = this.querySelectorAll('button[type="submit"]');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+            });
+        });
+    </script>
+</body>
+
+</html>

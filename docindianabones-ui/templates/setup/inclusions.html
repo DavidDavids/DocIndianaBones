@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+
+{% block title %}Setup - Inclusions{% endblock %}
+{% block subtitle %}Setup Wizard - Step 2 of 8{% endblock %}
+
+{% block content %}
+<div class="wizard-steps">
+    <div class="wizard-step complete">
+        <span class="wizard-step-number">✓</span>
+        Source
+    </div>
+    <div class="wizard-step active">
+        <span class="wizard-step-number">2</span>
+        Inclusions
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">3</span>
+        Exclusions
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">4</span>
+        Keywords
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">5</span>
+        Thresholds
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">6</span>
+        Ollama
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">7</span>
+        Output
+    </div>
+    <div class="wizard-step">
+        <span class="wizard-step-number">8</span>
+        Review
+    </div>
+</div>
+
+<div class="card">
+    <h2>✅ Inclusions Manager</h2>
+    <p class="text-muted mb-3">
+        Define files to <strong>include</strong>. These override exclusions.
+    </p>
+
+    <div class="alert alert-success"
+        style="background: rgba(40, 167, 69, 0.1); border: 1px solid rgba(40, 167, 69, 0.2); color: #81e6d9;">
+        <strong>💡 Logic:</strong> Standard files are included if they match an extension. Specific paths added here
+        will be forced-included even if they are in an excluded folder.
+    </div>
+
+    <form method="POST" action="{{ url_for('setup_inclusions_save') }}" id="extensions-form">
+
+        <!-- SECTION 1: Standard Extensions -->
+        <h5 class="mt-2 text-white">Standard Knowledge Files</h5>
+        <div class="form-group mb-4">
+            <div id="standard-toggles" class="d-flex flex-wrap">
+                {% set common_exts = ['.md', '.txt', '.rst', '.py', '.js', '.ts', '.html', '.css', '.json', '.jsonl',
+                '.yaml',
+                '.yml'] %}
+                {% for ext in common_exts %}
+                <button type="button" class="btn btn-sm mr-2 mb-2 ext-toggle-btn" data-value="{{ ext }}"
+                    onclick="toggleExtension(this)">
+                    {{ ext }}
+                </button>
+                {% endfor %}
+            </div>
+            <small class="text-muted d-block mt-1">Green = Included, Red = Ignored</small>
+        </div>
+
+        <hr style="border-color: var(--border);">
+
+        <div class="row">
+            <div class="col-8">
+                <!-- SECTION 2: Custom Inclusion Patterns -->
+                <div class="form-group">
+                    <label>Custom Inclusions (Extensions & Overrides):</label>
+                    <div class="input-group mb-2">
+                        <input type="text" id="new-pattern-input" class="form-control"
+                            style="background: var(--bg-card); color: var(--text); border-color: var(--border);"
+                            placeholder="Type extension (.log) or path (docs/keep.txt) and press Enter">
+                        <div class="input-group-append">
+                            <button class="btn btn-secondary" type="button" onclick="addFromInput()">Add</button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Tag List -->
+                    <div id="tag-container"
+                        style="min-height: 200px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 4px; padding: 10px;">
+                        <!-- Tags injected by JS -->
+                    </div>
+
+                    <!-- Hidden field for submission -->
+                    <!-- Allows multiple lines for inclusion patterns -->
+                    <textarea name="extensions_text" id="extensions_text"
+                        style="display:none;">{% if config.source.extensions %}{{ config.source.extensions | join('\n') }}{% endif %}</textarea>
+
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="test-panel"
+                    style="background: var(--bg-card); padding: 15px; border-radius: 4px; border: 1px solid var(--border);">
+                    <h5 style="color: var(--text);">🧪 Test Your Inclusions</h5>
+                    <p class="small text-muted">Verify if a file will be scanned.</p>
+
+                    <div class="form-group">
+                        <input type="text" id="test-path" class="form-control"
+                            style="background: rgba(0,0,0,0.2); color: var(--text); border-color: var(--border);"
+                            placeholder="path/to/check.md">
+                    </div>
+
+                    <div id="test-result" class="mt-2" style="display:none;">
+                        <span class="badge" id="result-badge"></span>
+                        <p class="small mt-1" id="result-message" style="color: var(--text-muted);"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="wizard-nav mt-4">
+            <a href="{{ url_for('setup_source') }}" class="btn btn-secondary">
+                ← Back
+            </a>
+            <button type="submit" class="btn btn-primary">
+                Next: Exclusions →
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* Dark Theme Styles just for this component */
+    .pattern-tag {
+        display: inline-flex;
+        align-items: center;
+        background: #1e3a30;
+        /* Dark Green */
+        color: #9ae6b4;
+        /* Light Green Text */
+        padding: 4px 10px;
+        margin: 4px;
+        border-radius: 15px;
+        font-family: 'Fira Code', monospace;
+        font-size: 0.85rem;
+        border: 1px solid rgba(40, 167, 69, 0.2);
+    }
+
+    .pattern-tag .remove-btn {
+        margin-left: 8px;
+        cursor: pointer;
+        color: #68d391;
+        font-weight: bold;
+    }
+
+    .pattern-tag .remove-btn:hover {
+        color: #fc8181;
+    }
+
+    .btn-xs {
+        padding: 0.1rem 0.4rem;
+        font-size: 0.75rem;
+        margin-right: 4px;
+        border-color: var(--border);
+        color: var(--text-muted);
+    }
+
+    .btn-xs:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text);
+    }
+
+    .badge-success {
+        background-color: #28a745;
+        color: #ffffff !important;
+    }
+
+    .badge-danger {
+        background-color: #e53e3e;
+        color: #ffffff !important;
+    }
+
+    /* Custom Switch Styling for Dark Mode */
+    .custom-switch .custom-control-label::before {
+        background-color: #4a5568;
+        border-color: #718096;
+    }
+
+    .custom-switch .custom-control-input:checked~.custom-control-label::before {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    .text-white {
+        color: #f8f9fa !important;
+    }
+</style>
+<script>
+    const commonExts = ['.md', '.txt', '.rst', '.py', '.js', '.ts', '.html', '.css', '.json', '.jsonl', '.yaml', '.yml'];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initUI();
+    });
+
+    function initUI() {
+        const hiddenArea = document.getElementById('extensions_text');
+        // Filter out empty lines
+        let allPatterns = hiddenArea.value.split('\n').map(s => s.trim()).filter(s => s);
+
+        // 1. Initialize Buttons
+        const buttons = document.querySelectorAll('.ext-toggle-btn');
+        buttons.forEach(btn => {
+            const val = btn.getAttribute('data-value');
+            if (allPatterns.includes(val)) {
+                setButtonState(btn, true);
+            } else {
+                setButtonState(btn, false);
+            }
+        });
+
+        // 2. Render Tags for NON-Standard patterns
+        refreshTags(allPatterns);
+    }
+
+    function setButtonState(btn, included) {
+        if (included) {
+            btn.classList.remove('btn-danger', 'btn-outline-danger', 'btn-secondary');
+            btn.classList.add('btn-success');
+            btn.setAttribute('data-state', 'on');
+        } else {
+            btn.classList.remove('btn-success', 'btn-outline-success');
+            // User requested Red for off
+            btn.classList.add('btn-danger');
+            btn.setAttribute('data-state', 'off');
+        }
+    }
+
+    function toggleExtension(btn) {
+        const currentState = btn.getAttribute('data-state');
+        // If undefined or off, turn on. If on, turn off.
+        const newState = currentState === 'on' ? false : true;
+        setButtonState(btn, newState);
+        rebuildFromUI();
+    }
+
+    function rebuildFromUI() {
+        const hiddenArea = document.getElementById('extensions_text');
+
+        // Gather ON buttons
+        const onButtons = Array.from(document.querySelectorAll('.ext-toggle-btn[data-state="on"]')).map(b => b.getAttribute('data-value'));
+
+        // Get existing custom patterns (patterns that are NOT in commonExts)
+        let currentPatterns = hiddenArea.value.split('\n').map(s => s.trim()).filter(s => s);
+        let customPatterns = currentPatterns.filter(p => !commonExts.includes(p));
+
+        // Combine Sets
+        const all = [...new Set([...onButtons, ...customPatterns])];
+        hiddenArea.value = all.join('\n');
+
+        // Refresh Tag View
+        refreshTags(all);
+        testPath();
+    }
+
+    document.getElementById('new-pattern-input').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addFromInput();
+        }
+    });
+
+    function addFromInput() {
+        const input = document.getElementById('new-pattern-input');
+        const val = input.value.trim();
+        if (val) {
+            addPattern(val);
+            input.value = '';
+        }
+    }
+
+    function addPattern(pattern) {
+        const hiddenArea = document.getElementById('extensions_text');
+        let current = hiddenArea.value.split('\n').map(s => s.trim()).filter(s => s);
+
+        if (!current.includes(pattern)) {
+            current.push(pattern);
+            hiddenArea.value = current.join('\n');
+
+            // If it's a standard toggle, check it visually
+            if (commonExts.includes(pattern)) {
+                // Determine ID (remove .)
+                const id = 'toggle_' + pattern.replace('.', '');
+                const el = document.getElementById(id);
+                if (el) el.checked = true;
+            }
+
+            refreshTags(current);
+            testPath();
+        }
+    }
+
+    function removePattern(pattern) {
+        const hiddenArea = document.getElementById('extensions_text');
+        let current = hiddenArea.value.split('\n').map(s => s.trim()).filter(s => s);
+
+        const index = current.indexOf(pattern);
+        if (index > -1) {
+            current.splice(index, 1);
+            hiddenArea.value = current.join('\n');
+
+            // If it was a toggle, uncheck it
+            if (commonExts.includes(pattern)) {
+                const id = 'toggle_' + pattern.replace('.', '');
+                const el = document.getElementById(id);
+                if (el) el.checked = false;
+            }
+
+            refreshTags(current);
+            testPath();
+        }
+    }
+
+    function refreshTags(patterns) {
+        // patterns = list of all strings
+        // We only want to show Tags for items that are NOT currently checked toggles 
+        // OR simply items that are not in the 'commonExts' list?
+        // User said: "Extensions top... special inclusions below". 
+        // So Tags should ONLY show NON-STANDARD items.
+
+        const container = document.getElementById('tag-container');
+        container.innerHTML = '';
+
+        const customOnly = patterns.filter(p => !commonExts.includes(p));
+
+        if (customOnly.length === 0) {
+            container.innerHTML = '<span class="text-muted small" style="padding: 10px; display:block;">No custom path overrides defined. Standard extensions handled above.</span>';
+            return;
+        }
+
+        customOnly.forEach(p => {
+            const tag = document.createElement('div');
+            tag.className = 'pattern-tag';
+            tag.innerHTML = `
+            ${escapeHtml(p)}
+            <span class="remove-btn" onclick="removePattern('${escapeHtml(p).replace(/'/g, "\\'")}')">&times;</span>
+        `;
+            container.appendChild(tag);
+        });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    const testInput = document.getElementById('test-path');
+    let debounceTimer;
+
+    function testPath() {
+        const path = testInput.value.trim();
+        if (!path) {
+            document.getElementById('test-result').style.display = 'none';
+            return;
+        }
+
+        const patterns = document.getElementById('extensions_text').value;
+
+        const exts = patterns.split('\n').map(s => s.trim()).filter(s => s);
+        let matched = false;
+        // Check direct path match
+        if (exts.includes(path)) matched = true;
+
+        // Check extension match
+        if (!matched) {
+            for (let ext of exts) {
+                if (ext.startsWith('.') && path.endsWith(ext)) matched = true;
+            }
+        }
+
+        const resultDiv = document.getElementById('test-result');
+        const badge = document.getElementById('result-badge');
+        const msg = document.getElementById('result-message');
+
+        resultDiv.style.display = 'block';
+        if (matched) {
+            badge.className = 'badge badge-success';
+            badge.textContent = 'Included';
+            msg.textContent = 'Matches your inclusion list.';
+        } else {
+            badge.className = 'badge badge-danger';
+            badge.textContent = 'Not Included';
+            msg.textContent = 'Does not match any inclusion patterns.';
+        }
+    }
+
+    testInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(testPath, 500);
+    });
+</script>
+{% endblock %}

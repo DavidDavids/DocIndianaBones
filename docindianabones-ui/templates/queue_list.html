@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ queue_type|title }} Queue - DocIndianaBones</title>
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-card: #16213e;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --text: #eee;
+            --text-muted: #888;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --border: #333;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        header h1 {
+            font-size: 1.5rem;
+        }
+        
+        .back-link {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--bg-card);
+            border-radius: 12px;
+        }
+        
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .item-card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+        
+        .item-card:hover {
+            border-color: var(--accent);
+        }
+        
+        .item-info h3 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .item-info .meta {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        
+        .item-info .preview {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            max-width: 500px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--accent);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .btn:hover {
+            background: var(--accent-hover);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .bulk-actions {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        
+        .count-badge {
+            background: var(--accent);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <a href="/" class="back-link">← Back to Dashboard</a>
+                <h1>{{ queue_type|title }} Queue <span class="count-badge">{{ count }}</span></h1>
+            </div>
+            {% if count > 0 %}
+            <a href="/review/{{ queue_type }}/0" class="btn">Start Review</a>
+            {% endif %}
+        </header>
+        
+        {% if count == 0 %}
+        <div class="empty-state">
+            <div class="icon">✅</div>
+            <h2>Queue Empty</h2>
+            <p>All {{ queue_type }} items have been reviewed.</p>
+            <a href="/" class="btn" style="margin-top: 1rem;">Back to Dashboard</a>
+        </div>
+        {% else %}
+        <div class="item-list">
+            {% for item in items %}
+            <div class="item-card">
+                <div class="item-info">
+                    <h3>{{ item.get('id', item.get('block_id', 'Item ' ~ loop.index)) }}</h3>
+                    <div class="meta">
+                        {% if item.get('source_file') %}
+                        Source: {{ item.get('source_file', 'unknown')|truncate(50) }}
+                        {% endif %}
+                        {% if item.get('confidence') %}
+                        &bull; Confidence: {{ "%.2f"|format(item.get('confidence', 0)) }}
+                        {% endif %}
+                        {% if item.get('similarity') %}
+                        &bull; Similarity: {{ "%.2f"|format(item.get('similarity', 0)) }}
+                        {% endif %}
+                    </div>
+                    <div class="preview">
+                        {{ item.get('content', item.get('block_a_content', ''))|truncate(80) }}
+                    </div>
+                </div>
+                <a href="/review/{{ queue_type }}/{{ loop.index0 }}" class="btn btn-secondary">Review</a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="bulk-actions">
+            <form action="/bulk/{{ queue_type }}" method="POST" style="display: inline;">
+                <input type="hidden" name="action" value="keep_all">
+                <button type="submit" class="btn btn-secondary" 
+                        onclick="return confirm('Keep ALL {{ count }} remaining items?')">
+                    Keep All Remaining
+                </button>
+            </form>
+            <form action="/bulk/{{ queue_type }}" method="POST" style="display: inline;">
+                <input type="hidden" name="action" value="discard_all">
+                <button type="submit" class="btn btn-secondary"
+                        onclick="return confirm('Discard ALL {{ count }} remaining items?')">
+                    Discard All Remaining
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

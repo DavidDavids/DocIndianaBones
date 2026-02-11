@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Deduplication - DocIndianaBones v1.2</title>
+    <!-- VERSION: 1.2-SYNC-CHECK -->
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-code: #0f0f1a;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --text: #eee;
+            --text-muted: #888;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #ef4444;
+            --info: #60a5fa;
+            --info: #60a5fa;
+            --border: #333;
+            --highlight: rgba(255, 255, 0, 0.15);
+            --highlight-border: rgba(255, 255, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-links a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .similarity-badge {
+            background: var(--warning);
+            color: var(--bg-dark);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .similarity-badge.high {
+            background: var(--danger);
+            color: white;
+        }
+
+        .similarity-badge.low {
+            background: var(--info);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .content-panel {
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-header {
+            background: var(--bg-code);
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .content-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .content-header.block-a h2 {
+            color: var(--info);
+        }
+
+        .content-header.block-b h2 {
+            color: var(--warning);
+        }
+
+        .content-body {
+            padding: 1.5rem;
+            height: 50vh;
+            overflow-y: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.8;
+        }
+
+        /* Highlight styles */
+        .match {
+            background-color: var(--highlight);
+            border-bottom: 2px solid var(--highlight-border);
+            border-radius: 2px;
+        }
+
+        /* Sync scroll indicator */
+        .scroll-controls {
+            position: fixed;
+            bottom: 150px;
+            right: 2rem;
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 100;
+        }
+
+        /* Custom scrollbar */
+        .content-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content-body::-webkit-scrollbar-track {
+            background: var(--bg-code);
+        }
+
+        .content-body::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .content-body::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        .metadata-row {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .metadata-item {
+            text-align: center;
+        }
+
+        .metadata-item label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metadata-item .value {
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border-radius: 8px;
+            position: sticky;
+            bottom: 1rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-dark);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .btn-merge {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .btn-merge:hover {
+            background: var(--success);
+            color: var(--bg-dark);
+        }
+
+        .btn-keep {
+            border-color: var(--info);
+            color: var(--info);
+        }
+
+        .btn-keep:hover {
+            background: var(--info);
+            color: var(--bg-dark);
+        }
+
+        .btn-discard {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-discard:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-skip {
+            border-color: var(--text-muted);
+            color: var(--text-muted);
+        }
+
+        .keyboard-hint {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        kbd {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.15rem 0.4rem;
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+
+<body data-index="{{ index }}" data-total="{{ total }}" data-queue="{{ queue_type }}">
+    <div class="container">
+        <header>
+            <div class="nav-links">
+                <a href="/">← Dashboard</a>
+                <a href="/queue/{{ queue_type }}">Queue List</a>
+            </div>
+            <div
+                class="similarity-badge {{ 'high' if item.get('similarity', 0) > 0.8 else 'low' if item.get('similarity', 0) < 0.75 else '' }}">
+                {{ "%.1f"|format(item.get('similarity', 0) * 100) }}% Similar
+            </div>
+            <div style="color: var(--text-muted);">
+                {{ index + 1 }} of {{ total }}
+            </div>
+        </header>
+
+        <div class="metadata-row">
+            <div class="metadata-item" style="max-width: 45%; overflow-wrap: break-word;">
+                <label>Block A Source</label>
+                <span class="value" style="word-break: break-all;">
+                    {{ item.blocks[0].real_source|default(item.blocks[0].source_file)|default('unknown') if item.blocks
+                    and item.blocks|length > 0 else 'unknown' }}
+                </span>
+            </div>
+            <div class="metadata-item" style="max-width: 45%; overflow-wrap: break-word;">
+                <label>Block B Source</label>
+                <span class="value" style="word-break: break-all;">
+                    {{ item.blocks[1].real_source|default(item.blocks[1].source_file)|default('unknown') if item.blocks
+                    and item.blocks|length > 1 else 'unknown' }}
+                </span>
+            </div>
+            <div class="metadata-item">
+                <label>Threshold Range</label>
+                <span class="value">0.72 - 0.82</span>
+            </div>
+        </div>
+
+        <div class="scroll-controls">
+            <input type="checkbox" id="sync-scroll" checked>
+            <label for="sync-scroll">Sync Scrolling</label>
+        </div>
+
+        <div class="comparison-grid">
+            <div class="content-panel">
+                <div class="content-header block-a">
+                    <h2>📄 Block A</h2>
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">
+                        {{ (item.blocks[0].content if item.blocks and item.blocks|length > 0 else '')|length }} chars
+                    </span>
+                </div>
+                <div class="content-body" id="panel-a">{{ item.blocks[0].content_html|safe if item.blocks and
+                    item.blocks|length > 0 and item.blocks[0].content_html else (item.blocks[0].content if item.blocks
+                    and item.blocks|length > 0 else 'No content available') }}</div>
+            </div>
+
+            <div class="content-panel">
+                <div class="content-header block-b">
+                    <h2>📄 Block B</h2>
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">
+                        {{ (item.blocks[1].content if item.blocks and item.blocks|length > 1 else '')|length }} chars
+                    </span>
+                </div>
+                <div class="content-body" id="panel-b">{{ item.blocks[1].content_html|safe if item.blocks and
+                    item.blocks|length > 1 and item.blocks[1].content_html else (item.blocks[1].content if item.blocks
+                    and item.blocks|length > 1 else 'No content available') }}</div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <form action="/action/{{ queue_type }}/{{ index }}" method="POST" style="display: contents;">
+                <input type="hidden" name="action" value="merge">
+                <button type="submit" class="btn btn-merge">
+                    🔀 Merge (Deduplicate)
+                </button>
+            </form>
+
+            <form action="/action/{{ queue_type }}/{{ index }}" method="POST" style="display: contents;">
+                <input type="hidden" name="action" value="keep_left">
+                <button type="submit" class="btn btn-keep" title="Keep Block A only">
+                    ← Keep Left
+                </button>
+            </form>
+
+            <form action="/action/{{ queue_type }}/{{ index }}" method="POST" style="display: contents;">
+                <input type="hidden" name="action" value="keep">
+                <button type="submit" class="btn btn-keep">
+                    ✓ Keep Both
+                </button>
+            </form>
+
+            <form action="/action/{{ queue_type }}/{{ index }}" method="POST" style="display: contents;">
+                <input type="hidden" name="action" value="keep_right">
+                <button type="submit" class="btn btn-keep" title="Keep Block B only">
+                    Keep Right →
+                </button>
+            </form>
+
+            <form action="/action/{{ queue_type }}/{{ index }}" method="POST" style="display: contents;">
+                <input type="hidden" name="action" value="skip">
+                <button type="submit" class="btn btn-skip">
+                    Skip
+                </button>
+            </form>
+
+            <form action="/action/{{ queue_type }}/{{ index }}" method="POST" style="display: contents;">
+                <input type="hidden" name="action" value="discard">
+                <button type="submit" class="btn btn-discard">
+                    🗑 Discard Both
+                </button>
+            </form>
+        </div>
+
+        <div class="keyboard-hint">
+            <kbd>M</kbd> Merge &nbsp;&nbsp;
+            <kbd>[</kbd> Keep Left &nbsp;&nbsp;
+            <kbd>K</kbd> Keep Both &nbsp;&nbsp;
+            <kbd>]</kbd> Keep Right &nbsp;&nbsp;
+            <kbd>D</kbd> Discard Both &nbsp;&nbsp;
+            <kbd>S</kbd> Skip &nbsp;&nbsp;
+            <kbd>←</kbd> Previous &nbsp;&nbsp;
+            <kbd>→</kbd> Next
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var body = document.body;
+            var index = parseInt(body.dataset.index, 10);
+            var total = parseInt(body.dataset.total, 10);
+            var queue = body.dataset.queue;
+            var hasPrev = index > 0;
+            var hasNext = index + 1 < total;
+            var prevUrl = '/review/' + queue + '/' + (index - 1);
+            var nextUrl = '/review/' + queue + '/' + (index + 1);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+                var forms = document.querySelectorAll('form');
+
+                switch (e.key.toLowerCase()) {
+                    case 'm':
+                        forms[0].submit();
+                        break;
+                    case 'k':
+                        forms[2].submit();
+                        break;
+                    case '[':
+                        forms[1].submit();
+                        break;
+                    case ']':
+                        forms[3].submit();
+                        break;
+                    case 's':
+                        forms[4].submit();
+                        break;
+                    case 'd':
+                        forms[5].submit();
+                        break;
+                    case 'arrowleft':
+                        if (hasPrev) window.location.href = prevUrl;
+                        break;
+                    case 'arrowright':
+                        if (hasNext) window.location.href = nextUrl;
+                        break;
+                }
+            });
+
+            // Sync scroll between panels
+            var panelA = document.getElementById('panel-a');
+            var panelB = document.getElementById('panel-b');
+            var syncCheckbox = document.getElementById('sync-scroll');
+            var syncing = false;
+
+            panelA.addEventListener('scroll', function () {
+                if (syncing || !syncCheckbox.checked) return;
+                syncing = true;
+                var ratio = panelA.scrollTop / (panelA.scrollHeight - panelA.clientHeight);
+                panelB.scrollTop = ratio * (panelB.scrollHeight - panelB.clientHeight);
+                syncing = false;
+            });
+
+            panelB.addEventListener('scroll', function () {
+                if (syncing || !syncCheckbox.checked) return;
+                syncing = true;
+                var ratio = panelB.scrollTop / (panelB.scrollHeight - panelB.clientHeight);
+                panelA.scrollTop = ratio * (panelA.scrollHeight - panelA.clientHeight);
+                syncing = false;
+            });
+        })();
+    </script>
+</body>
+
+</html>

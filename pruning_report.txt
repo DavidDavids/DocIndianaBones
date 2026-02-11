@@ -1,0 +1,13 @@
+--- PRUNING DRY RUN REPORT ---
+Total Files: 655
+
+TO KEEP: 652
+TO MOVE (JUNK): 3
+
+--- BREAKDOWN ---
+--- BREAKDOWN ---
+(no extension): 649 [KEEP]
+.py: 3 [MOVE]
+.0: 1 [KEEP]
+.prompt: 1 [KEEP]
+.1_status: 1 [KEEP]

@@ -1,0 +1,15 @@
+{
+  "name": "docindianabones-tests",
+  "version": "1.0.0",
+  "description": "DocIndianaBones E2E & UI Tests",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0"
+  }
+}
