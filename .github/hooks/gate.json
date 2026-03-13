@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "bash \"${HOME}/.continuum/scripts/gate.sh\" 2>/dev/null || bash .continuum/scripts/gate.sh 2>/dev/null || true",
+        "comment": "Continuum RED-tier gate — blocks destructive actions, requires Founder approval"
+      }
+    ]
+  }
+}
